@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#f3f0ea" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#161a1f" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="style.css">
-  <link rel="icon" href="../../icons/icon-192.png">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
 <body>
   <p class="banner" role="note" id="banner"></p>
@@ -39,6 +39,18 @@
       <div class="card" id="crisisBox" hidden></div>
 
       <div id="practice">
+        <div class="card" id="worldCard">
+          <h2 id="worldHead"></h2>
+          <p id="worldName" class="world-name copyable"></p>
+          <p id="worldMove" class="copyable"></p>
+          <p id="worldAtmosphere" class="copyable reply"></p>
+          <p><strong id="lensHead"></strong> <span id="worldLens" class="copyable"></span></p>
+          <p><strong id="trailHead"></strong> <span id="worldTrail" class="copyable"></span></p>
+          <p class="quiet" id="worldHint"></p>
+          <p><strong id="doorsHead"></strong></p>
+          <div id="doorChips" class="chips" role="group"></div>
+        </div>
+
         <div class="card">
           <h2 id="feelingHead"></h2>
           <p id="feelingText" class="copyable"></p>

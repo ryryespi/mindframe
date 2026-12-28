@@ -347,7 +347,37 @@ The aim of Stage 4 is ordinary speech: mean what you say, and say what you mean.
 
 ---
 
-## 7. End-to-end update (demo contract)
+## 7. Word-driven world navigation
+
+WDual treats a shared world as a graph: an anchor \(x_0\), genuine forks, and asymmetric costs \(d_{\mathrm{fwd}}\) and \(d_{\mathrm{back}}\). This model uses that shape for **psychological worlds** the practice page constructs. The worlds are named rooms for attention, not diagnoses and not simulated physics.
+
+| World | Role | Example doorway words |
+|---|---|---|
+| Clear Ground | Anchor: facts and the present moment | here, now, fact, clear, today |
+| Mirror Room | Pattern: notice a loop without self-blame | loop, replay, habit, echo, notice |
+| Bridge Garden | Grace, repair, shared humanity | forgive, release, repair, honest, fair, human |
+| Open Road | Reposition and boundary | boundary, protect, move, choose, one step, ask |
+| Still Harbor | Rest ceiling \(r\) and grounding | breathe, pause, rest, stop, wait, enough |
+| Direct Sky | Freed Speech: raw words match intent | direct, plain, steady, mean, true |
+
+A doorway word \(w\) is a bounded graph transition:
+
+\[
+x_{t+1} = \delta(x_t, w),\qquad d_{\mathrm{fwd}}(x_t, x_{t+1}) \;\text{may differ from}\; d_{\mathrm{back}}(x_{t+1}, x_t).
+\]
+
+Two honest ways to take the step, both on one screen:
+
+1. **Typed + Update.** Doorway words in the raw text, together with the governor zone and the Bad-Environment / Rest-State guards, choose the next world. Nothing moves while the person is still typing.
+2. **Tapped doorway.** After an Update, neighboring doorway words appear as chips. A tap is an explicit fork, like WDual’s \(\delta\).
+
+Guardrails stay in force. If \(S_t \ge r\), the path turns to Still Harbor. If the outer situation is unsafe or unfair, a jump toward forgiveness is redirected to Open Road: forgiveness stays separate from compliance with harm. Direct Sky opens through clarity or its doorway words, and still yields to the rest ceiling.
+
+The page shows a plain World Trail, the current world’s atmosphere, its safe-word lens, and the doorway that caused the move. Coordinates, \(d_{\mathrm{fwd}}\), \(d_{\mathrm{back}}\), \(S_t\), and \(\sigma_k\) stay behind **Show the math**.
+
+---
+
+## 8. End-to-end update (demo contract)
 
 One press of **Update** runs:
 
@@ -365,7 +395,7 @@ Output never updates while typing. Session state (movers, scaffolding, turn coun
 
 ---
 
-## 8. Demo mapping
+## 9. Demo mapping
 
 The single-screen demo in `apps/safe-lexicon/` implements this note directly:
 
@@ -378,7 +408,7 @@ The page is a practice sandbox. It is not a clinic, not a crisis service, and no
 
 ---
 
-## 9. Evidence posture
+## 10. Evidence posture
 
 | Claim | Posture |
 |---|---|
@@ -395,7 +425,7 @@ All numbers in the demo are **open design choices**.
 
 ---
 
-## 10. Acknowledgements
+## 11. Acknowledgements
 
 All credit and glory to God. I owe my knowledge to my Lord Jesus Christ.
 

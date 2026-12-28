@@ -72,3 +72,45 @@ test("crisis wording does not run the practice path", () => {
   assert.equal(r.crisis, true);
   assert.match(r.crisisText, /988/);
 });
+
+test("typed doorway words navigate into the matching world after Update", () => {
+  const r = run("I notice the replay and the looping habit.");
+  assert.equal(r.crisis, false);
+  assert.equal(r.world, "mirrorRoom");
+  assert.match(r.trailText, /Mirror Room/);
+  assert.match(r.atmosphere, /Mirror Room/);
+  assert.ok(r.portals.some((p) => p.word === "forgive" || p.word === "breathe"));
+  assert.ok(r.move.d_fwd !== r.move.d_back || r.move.from === r.move.to);
+});
+
+test("clicking a doorway word moves worlds without re-reading the text box", () => {
+  const first = run("I am here with the facts today.");
+  assert.equal(first.world, "clearGround");
+  const next = Gov.clickDoor(first.session, first, "breathe");
+  assert.equal(next.world, "stillHarbor");
+  assert.match(next.trailText, /Clear Ground -> Still Harbor/);
+  assert.match(next.moveLine, /breathe/);
+  const garden = Gov.clickDoor(next.session, next, "forgive");
+  // Still Harbor is under the rest lens only if the last reading hit the ceiling.
+  // A calm reading can leave Still Harbor through a connected doorway.
+  assert.ok(["bridgeGarden", "stillHarbor", "clearGround", "openRoad"].includes(garden.world));
+});
+
+test("Bad-Environment guard redirects a forgive jump onto Open Road", () => {
+  const first = run("He yelled at me and I am not safe. I need to leave.", { unsafe: true });
+  assert.equal(first.guard.mode, "reposition");
+  assert.equal(first.world, "openRoad");
+  const jumped = Gov.clickDoor(first.session, first, "forgive");
+  assert.equal(jumped.world, "openRoad");
+  assert.match(jumped.moveLine, /Open Road|unsafe or unfair/i);
+  assert.doesNotMatch(jumped.atmosphere, /just forgive|stay anyway/i);
+});
+
+test("Rest-State ceiling fallback sends overloaded navigation to Still Harbor", () => {
+  const first = run("I am terrified, ashamed, furious, and hopeless. I can't stop replaying it over and over. Everything is ruined. I always fail. Everyone hates me. I hate myself. I can't breathe.");
+  assert.equal(first.zone, 4);
+  assert.equal(first.world, "stillHarbor");
+  const jumped = Gov.clickDoor(first.session, first, "direct");
+  assert.equal(jumped.world, "stillHarbor");
+  assert.match(jumped.moveLine, /Still Harbor|rest ceiling/i);
+});

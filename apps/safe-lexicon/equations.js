@@ -339,6 +339,136 @@
     return bucketWords().filter(function (w) { return !banned[w]; });
   }
 
+  // ---------- Word-driven world graph ----------
+  function worldMeta(id) {
+    return Str.worlds[id] || Str.worlds[P.START_WORLD];
+  }
+
+  function worldOfWord(word) {
+    var w = lower(word).trim();
+    var ids = P.WORLD_ORDER;
+    for (var i = 0; i < ids.length; i++) {
+      var doors = (Str.worlds[ids[i]] && Str.worlds[ids[i]].doors) || [];
+      if (doors.indexOf(w) >= 0) return ids[i];
+    }
+    return null;
+  }
+
+  /** Doorway words found in raw text, in reading order. */
+  function detectDoorways(text) {
+    var t = lower(text);
+    var found = [];
+    P.WORLD_ORDER.forEach(function (id) {
+      (Str.worlds[id].doors || []).forEach(function (door) {
+        var re = door.indexOf(" ") >= 0
+          ? new RegExp(door.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g")
+          : new RegExp("\\b" + door.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "g");
+        var m;
+        while ((m = re.exec(t))) found.push({ word: door, world: id, index: m.index });
+      });
+    });
+    found.sort(function (a, b) { return a.index - b.index; });
+    return found;
+  }
+
+  function listedCost(from, to) {
+    if (from === to) return { d_fwd: 0, d_back: 0, direct: true };
+    var edges = P.WORLD_EDGES;
+    for (var i = 0; i < edges.length; i++) {
+      if (edges[i].from === from && edges[i].to === to) {
+        return { d_fwd: edges[i].d_fwd, d_back: edges[i].d_back, direct: true };
+      }
+      if (edges[i].from === to && edges[i].to === from) {
+        return { d_fwd: edges[i].d_back, d_back: edges[i].d_fwd, direct: true };
+      }
+    }
+    return null;
+  }
+
+  function edgeCost(from, to) {
+    var direct = listedCost(from, to);
+    if (direct) return direct;
+    // Unlisted pair: hop through Clear Ground, still asymmetric.
+    var a = listedCost(from, "clearGround") || { d_fwd: 2, d_back: 2 };
+    var b = listedCost("clearGround", to) || { d_fwd: 2, d_back: 2 };
+    return { d_fwd: a.d_fwd + b.d_fwd, d_back: a.d_back + b.d_back, direct: false };
+  }
+
+  function neighbors(id) {
+    var seen = {};
+    var out = [];
+    P.WORLD_EDGES.forEach(function (ed) {
+      var other = null;
+      if (ed.from === id) other = ed.to;
+      else if (ed.to === id) other = ed.from;
+      if (!other || seen[other]) return;
+      seen[other] = 1;
+      var cost = edgeCost(id, other);
+      var doors = Str.worlds[other].doors || [];
+      out.push({
+        world: other,
+        name: Str.worlds[other].name,
+        word: doors[0],
+        doors: doors.slice(),
+        d_fwd: cost.d_fwd,
+        d_back: cost.d_back
+      });
+    });
+    return out;
+  }
+
+  /**
+   * Pick a destination world from doorway hits, then apply rest and bad-environment guards.
+   * ctx: { from, hits, clickWord, zone, S, guardMode, stage, clear }
+   */
+  function navigateWorld(ctx) {
+    var from = ctx.from || P.START_WORLD;
+    var hits = ctx.hits || [];
+    var word = ctx.clickWord || (hits.length ? hits[hits.length - 1].word : null);
+    var wanted = ctx.clickWord ? worldOfWord(ctx.clickWord) : (hits.length ? hits[hits.length - 1].world : null);
+    var reason = "stay";
+    var redirected = false;
+
+    if (!wanted) {
+      if (ctx.zone >= 4 || ctx.S >= P.R_CEILING) wanted = "stillHarbor";
+      else if (ctx.guardMode === "reposition") wanted = "openRoad";
+      else if (ctx.zone === 3) wanted = "mirrorRoom";
+      else if (ctx.stage >= 4 && ctx.clear) wanted = "directSky";
+      else wanted = from;
+      reason = wanted === from ? "stay" : "governor";
+    } else {
+      reason = ctx.clickWord ? "click" : "typed";
+    }
+
+    if (ctx.zone >= 4 || ctx.S >= P.R_CEILING) {
+      if (wanted !== "stillHarbor") {
+        wanted = "stillHarbor";
+        redirected = true;
+        reason = "rest";
+      }
+    } else if (ctx.guardMode === "reposition" && wanted === "bridgeGarden") {
+      wanted = "openRoad";
+      redirected = true;
+      reason = "road";
+    } else if (wanted === "directSky" && !(ctx.stage >= 3 || (word && worldOfWord(word) === "directSky" && ctx.zone <= 2 && ctx.S < P.THETA_REFRAME))) {
+      wanted = from === "directSky" ? "clearGround" : from;
+      redirected = true;
+      reason = "sky";
+    }
+
+    var cost = edgeCost(from, wanted);
+    return {
+      from: from,
+      to: wanted,
+      word: word,
+      d_fwd: cost.d_fwd,
+      d_back: cost.d_back,
+      redirected: redirected,
+      reason: reason,
+      coords: (P.WORLD_COORDS[wanted] || []).slice()
+    };
+  }
+
   var EQ = {
     clamp01: clamp01,
     r2: r2,
@@ -370,7 +500,13 @@
     filterText: filterText,
     wordCost: wordCost,
     allowedVocabulary: allowedVocabulary,
-    inChaos: inChaos
+    inChaos: inChaos,
+    worldMeta: worldMeta,
+    worldOfWord: worldOfWord,
+    detectDoorways: detectDoorways,
+    edgeCost: edgeCost,
+    neighbors: neighbors,
+    navigateWorld: navigateWorld
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = EQ;

@@ -36,6 +36,11 @@
     setText("activeHead", "activeHead");
     setText("retiredHead", "retiredHead");
     setText("swapHead", "swapHead");
+    setText("worldHead", "worldHead");
+    setText("trailHead", "trailHead");
+    setText("doorsHead", "doorsHead");
+    setText("lensHead", "lensHead");
+    setText("worldHint", "worldHint");
     setText("footer", "footer");
     $("researchLink").textContent = Str.ui.researchLink;
   }
@@ -56,7 +61,10 @@
       "σ_k: " + sig,
       "cost ceiling r=" + P.R_CEILING + "  word-cost checks use L_t + c(w|e,T_u) < r",
       "anchor F: unsafe=" + r.F.unsafe + "  harm=" + r.F.harm.toFixed(2) + "  need=" + r.F.need.toFixed(2),
-      "act: " + r.act.mover + "  a(e)=" + r.a
+      "act: " + r.act.mover + "  a(e)=" + r.a,
+      "world=" + r.world + "  coords=" + ((r.move && r.move.coords) || []).join(","),
+      "move: " + (r.move ? (r.move.from + " -> " + r.move.to + "  d_fwd=" + r.move.d_fwd + "  d_back=" + r.move.d_back + "  paid=" + r.paid) : "none"),
+      "S_t=" + r.S.toFixed(2) + "  σ stage=" + r.stage
     ];
     $("math").textContent = lines.join("\n");
   }
@@ -80,6 +88,23 @@
     }
     $("crisisBox").hidden = true;
     $("practice").hidden = false;
+    $("worldName").textContent = r.worldName + " · " + r.worldRole;
+    $("worldMove").textContent = r.moveLine;
+    $("worldAtmosphere").textContent = r.atmosphere;
+    $("worldLens").textContent = r.lens;
+    $("worldTrail").textContent = r.trailText;
+    var chips = $("doorChips");
+    chips.innerHTML = "";
+    (r.portals || []).forEach(function (p) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.textContent = p.word;
+      b.setAttribute("data-word", p.word);
+      b.setAttribute("aria-label", p.word + " opens " + p.name);
+      b.addEventListener("click", function () { onDoor(p.word); });
+      chips.appendChild(b);
+    });
     $("feelingText").textContent = r.feelingText;
     $("intentText").textContent = r.intentText;
     $("replyText").textContent = r.reply;
@@ -119,6 +144,13 @@
     render(result);
   }
 
+  function onDoor(word) {
+    if (!last || last.crisis) return;
+    var result = Gov.clickDoor(session, last, word);
+    session = result.session;
+    render(result);
+  }
+
   function onReset() {
     session = Gov.createSession();
     last = null;
@@ -134,6 +166,10 @@
 
   function onCopy() {
     var text = [
+      $("worldName").textContent,
+      $("worldMove").textContent,
+      $("worldAtmosphere").textContent,
+      $("worldTrail").textContent,
       $("feelingText").textContent,
       $("intentText").textContent,
       $("replyText").textContent,

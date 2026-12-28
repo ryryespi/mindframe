@@ -74,7 +74,38 @@
     STAGE_CUTS: [0.78, 0.55, 0.32], // mean σ → stages 1..4
 
     // Harm-cue saturation
-    HARM_RATE: 0.7
+    HARM_RATE: 0.7,
+
+    // ----- Word-driven worlds (WDual-style asymmetric graph) -----
+    START_WORLD: "clearGround",
+    WORLD_ORDER: ["clearGround", "mirrorRoom", "bridgeGarden", "openRoad", "stillHarbor", "directSky"],
+    // Coordinates: [anchor, loop, agency] in [0, 1], design choices only.
+    WORLD_COORDS: {
+      clearGround: [0.85, 0.10, 0.45],
+      mirrorRoom: [0.40, 0.80, 0.35],
+      bridgeGarden: [0.50, 0.30, 0.55],
+      openRoad: [0.55, 0.25, 0.85],
+      stillHarbor: [0.70, 0.15, 0.20],
+      directSky: [0.75, 0.10, 0.70]
+    },
+    // Neighbor edges with asymmetric forward/return costs.
+    WORLD_EDGES: [
+      { from: "clearGround", to: "mirrorRoom", d_fwd: 1, d_back: 2 },
+      { from: "clearGround", to: "openRoad", d_fwd: 1, d_back: 2 },
+      { from: "clearGround", to: "stillHarbor", d_fwd: 1, d_back: 2 },
+      { from: "clearGround", to: "directSky", d_fwd: 2, d_back: 1 },
+      { from: "clearGround", to: "bridgeGarden", d_fwd: 2, d_back: 1 },
+      { from: "mirrorRoom", to: "bridgeGarden", d_fwd: 2, d_back: 1 },
+      { from: "mirrorRoom", to: "stillHarbor", d_fwd: 1, d_back: 2 },
+      { from: "bridgeGarden", to: "openRoad", d_fwd: 1, d_back: 2 },
+      { from: "bridgeGarden", to: "clearGround", d_fwd: 1, d_back: 1 },
+      { from: "openRoad", to: "stillHarbor", d_fwd: 1, d_back: 2 },
+      { from: "openRoad", to: "clearGround", d_fwd: 2, d_back: 1 },
+      { from: "stillHarbor", to: "clearGround", d_fwd: 2, d_back: 1 },
+      { from: "stillHarbor", to: "directSky", d_fwd: 2, d_back: 1 },
+      { from: "directSky", to: "clearGround", d_fwd: 1, d_back: 2 },
+      { from: "directSky", to: "stillHarbor", d_fwd: 1, d_back: 2 }
+    ]
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = P;

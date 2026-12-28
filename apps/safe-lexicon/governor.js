@@ -25,7 +25,11 @@
       sigma: sigma,
       turns: 0,
       lastS: 0,
-      stage: 1
+      stage: 1,
+      world: P.START_WORLD,
+      trail: [P.START_WORLD],
+      paid: 0,
+      lastMove: null
     };
   }
 
@@ -283,6 +287,103 @@
       : Str.templates.intentNone;
     result.stageText = fill(Str.templates.stageLine, { n: String(sc.stage), name: Str.stages[sc.stage] });
 
+    applyWorld(result, session, { text: text, clickWord: null });
+    next.world = result.world;
+    next.trail = result.trail;
+    next.paid = result.paid;
+    next.lastMove = result.move;
+    result.session = next;
+
+    return result;
+  }
+
+  function trailText(trail) {
+    return trail.map(function (id) { return Str.worlds[id].name; }).join(Str.templates.trailJoin);
+  }
+
+  function worldView(result) {
+    var meta = EQ.worldMeta(result.world);
+    var feelingBit = fill(Str.templates.feelingBit, { feeling: result.feeling.word });
+    var intentBit = result.door && result.door.I.text
+      ? fill(Str.templates.intentBit, { intent: result.door.I.text })
+      : "";
+    var atmosphere = fill(meta.atmosphere, { feelingBit: feelingBit, intentBit: intentBit }).replace(/\s+/g, " ").trim();
+    var move = result.move || {};
+    var moveLine;
+    if (move.redirected && move.reason === "rest") moveLine = Str.templates.redirectedRest;
+    else if (move.redirected && move.reason === "road") moveLine = Str.templates.redirectedRoad;
+    else if (move.redirected && move.reason === "sky") moveLine = Str.templates.redirectedSky;
+    else if (move.word && move.from !== move.to) {
+      moveLine = fill(Str.templates.movedBy, {
+        word: move.word,
+        from: Str.worlds[move.from].name,
+        to: Str.worlds[move.to].name
+      });
+    } else {
+      moveLine = fill(Str.templates.stayed, { world: meta.name });
+    }
+    var portals = [];
+    EQ.neighbors(result.world).forEach(function (n) {
+      n.doors.forEach(function (door) {
+        portals.push({ word: door, world: n.world, name: n.name, d_fwd: n.d_fwd, d_back: n.d_back });
+      });
+    });
+    return {
+      world: result.world,
+      worldName: meta.name,
+      role: meta.role,
+      atmosphere: atmosphere,
+      lens: meta.lens,
+      trail: result.trail.slice(),
+      trailText: trailText(result.trail),
+      moveLine: moveLine,
+      portals: portals
+    };
+  }
+
+  function applyWorld(result, session, opts) {
+    var hits = EQ.detectDoorways(opts.text || "");
+    var move = EQ.navigateWorld({
+      from: session.world || P.START_WORLD,
+      hits: hits,
+      clickWord: opts.clickWord || null,
+      zone: result.zone,
+      S: result.S,
+      guardMode: result.guard.mode,
+      stage: result.stage,
+      clear: result.zone <= 2 && result.S <= P.CLEAR_S_MAX && !result.guard.badEnv
+    });
+    var trail = (session.trail || [P.START_WORLD]).slice();
+    if (move.to !== trail[trail.length - 1]) trail.push(move.to);
+    result.move = move;
+    result.world = move.to;
+    result.trail = trail;
+    result.paid = EQ.r2((session.paid || 0) + move.d_fwd);
+    result.hits = hits;
+    var view = worldView(result);
+    result.worldName = view.worldName;
+    result.worldRole = view.role;
+    result.atmosphere = view.atmosphere;
+    result.lens = view.lens;
+    result.trailText = view.trailText;
+    result.moveLine = view.moveLine;
+    result.portals = view.portals;
+  }
+
+  /** Click a doorway word after an Update. Does not re-read the text box. */
+  function clickDoor(session, last, word) {
+    if (!last || last.crisis || last.empty) return last;
+    session = session || createSession();
+    var result = {};
+    Object.keys(last).forEach(function (k) { result[k] = last[k]; });
+    applyWorld(result, session, { text: "", clickWord: word });
+    var next = {};
+    Object.keys(session).forEach(function (k) { next[k] = session[k]; });
+    next.world = result.world;
+    next.trail = result.trail;
+    next.paid = result.paid;
+    next.lastMove = result.move;
+    result.session = next;
     return result;
   }
 
@@ -292,6 +393,7 @@
     guard: guard,
     stageOf: stageOf,
     update: update,
+    clickDoor: clickDoor,
     fill: fill
   };
 

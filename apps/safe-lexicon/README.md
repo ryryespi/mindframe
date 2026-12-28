@@ -9,8 +9,11 @@ The page shows, in plain words:
 1. Feeling channel and clean intent from the input doorway
 2. A safe-word reply and the current scaffolding stage (active vs retired techniques)
 3. High-cost words swapped or blocked
+4. The current psychological world, World Trail, and tappable doorway words
 
-**Show the math** reveals the nine movers, \(R_t\), \(|\Delta c_t|\), \(L_t\), \(S_t\), thresholds, \(\sigma_k\) weights, and word-cost checks.
+Doorway words in the text navigate after **Update**. After that, a doorway chip can move worlds without retyping. Rest-State and Bad-Environment guards can redirect a jump.
+
+**Show the math** reveals the nine movers, \(R_t\), \(|\Delta c_t|\), \(L_t\), \(S_t\), thresholds, \(\sigma_k\) weights, word-cost checks, world coordinates, and asymmetric \(d_{\mathrm{fwd}}\) / \(d_{\mathrm{back}}\).
 
 ## Files
 

@@ -36,7 +36,57 @@
       crisis: "This is a lot. Please reach a person now. Call or text 988 (US), or call 911 if you are in immediate danger. This page will not compute a practice reply for crisis wording.",
       footer: "A conceptual practice sandbox from the MindFrame Safe-Lexicon Congruence Model. Not a diagnosis or treatment. All credit and glory to God.",
       researchLink: "Research note",
-      homeLink: "MindFrame"
+      homeLink: "MindFrame",
+      worldHead: "Current world",
+      trailHead: "World trail",
+      doorsHead: "Doorway words",
+      lensHead: "Safe-word lens",
+      worldHint: "Tap a doorway word to move. Typing still waits for Update."
+    },
+
+    worlds: {
+      clearGround: {
+        name: "Clear Ground",
+        role: "Anchor world",
+        atmosphere: "You are on Clear Ground. Observable facts and the present moment can hold the next sentence. {{feelingBit}} {{intentBit}}",
+        lens: "here, now, fact, clear, today",
+        doors: ["here", "now", "fact", "clear", "today"]
+      },
+      mirrorRoom: {
+        name: "Mirror Room",
+        role: "Pattern world",
+        atmosphere: "You are in the Mirror Room. A loop can be noticed without blame. {{feelingBit}} {{intentBit}}",
+        lens: "loop, replay, habit, echo, notice",
+        doors: ["loop", "replay", "replaying", "looping", "habit", "echo", "notice"]
+      },
+      bridgeGarden: {
+        name: "Bridge Garden",
+        role: "Social-norms and forgiveness world",
+        atmosphere: "You are in Bridge Garden. Grace, repair, and shared humanity can be chosen freely. Forgiveness is never the same as staying with harm. {{feelingBit}} {{intentBit}}",
+        lens: "forgive, release, repair, honest, fair, human",
+        doors: ["forgive", "release", "repair", "honest", "fair", "human"]
+      },
+      openRoad: {
+        name: "Open Road",
+        role: "Reposition and boundary world",
+        atmosphere: "You are on Open Road. A boundary, a next step, or a request for help can be named plainly. {{feelingBit}} {{intentBit}}",
+        lens: "boundary, protect, move, choose, one step, ask",
+        doors: ["boundary", "protect", "move", "choose", "one step", "ask"]
+      },
+      stillHarbor: {
+        name: "Still Harbor",
+        role: "Rest and void-state world",
+        atmosphere: "You are in Still Harbor. The load can pause here. Breathe, wait, and come back when there is enough room. {{feelingBit}} {{intentBit}}",
+        lens: "breathe, pause, rest, stop, wait, enough",
+        doors: ["breathe", "pause", "rest", "stop", "wait", "enough"]
+      },
+      directSky: {
+        name: "Direct Sky",
+        role: "Freed Speech world",
+        atmosphere: "You are under Direct Sky. Technique can rest. Mean what you say, and say what you mean. {{feelingBit}} {{intentBit}}",
+        lens: "direct, plain, steady, mean, true",
+        doors: ["direct", "plain", "steady", "mean", "true"]
+      }
     },
 
     movers: {
@@ -167,7 +217,15 @@
       reentry: "Load rose, so a few scaffolds are back for this turn. That is allowed.",
       freed: "You are speaking clearly. The reply stays close to your own words.",
       mathHead: "Math (optional)",
-      actLine: "The next small step is to ease {{act}}."
+      actLine: "The next small step is to ease {{act}}.",
+      feelingBit: "The feeling channel still sounds {{feeling}}.",
+      intentBit: "The clean intent remains: {{intent}}",
+      movedBy: "The doorway word “{{word}}” moved you from {{from}} to {{to}}.",
+      stayed: "You remain in {{world}}.",
+      redirectedRest: "The load is at the rest ceiling, so the path turns gently into Still Harbor.",
+      redirectedRoad: "The outer situation is marked unsafe or unfair, so the path turns gently onto Open Road. Forgiveness can wait.",
+      redirectedSky: "Direct Sky opens when speech is clear. For now the path stays with a nearer world.",
+      trailJoin: " -> "
     }
   };
 
