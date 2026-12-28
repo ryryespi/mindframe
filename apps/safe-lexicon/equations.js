@@ -1,0 +1,378 @@
+/* apps/safe-lexicon/equations.js
+ * Pure equation, doorway, and filter-map functions.
+ * Reads params.js and strings.js. No DOM, no storage, no clock.
+ *
+ * Dual state:
+ *   e_{t+1} = act(clip(e_t + a(e_t)(h - e_t) + b s(e_t)))
+ *   Δc_t    = d_inner(e_t) - d_outer(F)
+ * Scores:
+ *   S_t = w1 R_t + w2 |Δc_t| + w3 L_t
+ * Filter:
+ *   V_allowed = (V_7-bucket ∪ V_user-anchor) \ (V_chaos ∪ T_u)
+ *   admit w only if L_t + c(w | e_t, T_u) < r
+ */
+(function (root) {
+  "use strict";
+
+  var P = (typeof module !== "undefined" && module.exports)
+    ? require("./params.js")
+    : root.SL_PARAMS;
+  var Str = (typeof module !== "undefined" && module.exports)
+    ? require("./strings.js")
+    : root.SL_STRINGS;
+
+  function clamp01(x) {
+    if (!Number.isFinite(x)) return 0;
+    return Math.min(1, Math.max(0, x));
+  }
+  function r2(x) { return Math.round(x * 100) / 100; }
+  function sat(raw) { return clamp01(1 - Math.exp(-Math.max(0, raw))); }
+  function cue(k) { return sat(P.CUE_RATE * Math.max(0, k)); }
+  function norm(v) {
+    var s = 0;
+    for (var i = 0; i < v.length; i++) s += v[i] * v[i];
+    return Math.sqrt(s);
+  }
+  function mean(arr) {
+    if (!arr.length) return 0;
+    var s = 0;
+    for (var i = 0; i < arr.length; i++) s += arr[i];
+    return s / arr.length;
+  }
+  function lower(t) { return String(t || "").toLowerCase(); }
+  function tokens(text) {
+    return lower(text).replace(/[^a-z0-9'\s-]/g, " ").split(/\s+/).filter(Boolean);
+  }
+  function countHits(text, list) {
+    var t = lower(text), n = 0, hits = [];
+    for (var i = 0; i < list.length; i++) {
+      var w = list[i];
+      var re = w.indexOf(" ") >= 0
+        ? new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g")
+        : new RegExp("\\b" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "g");
+      var m = t.match(re);
+      if (m && m.length) { n += m.length; hits.push(w); }
+    }
+    return { n: n, hits: hits };
+  }
+  function parseTriggers(raw) {
+    return String(raw || "").split(/[,;\n]/).map(function (s) { return s.trim().toLowerCase(); }).filter(Boolean);
+  }
+
+  function restVec() {
+    return P.NAMES.map(function (n) { return P.GROUND.indexOf(n) >= 0 ? P.REST_GROUND : 0; });
+  }
+  function homeVec() {
+    return P.NAMES.map(function (n) { return P.HOME[n] || 0; });
+  }
+  function isGroundName(n) { return P.GROUND.indexOf(n) >= 0; }
+
+  /** Word read → a 9-vector of saturating contributions. */
+  function readMovers(text) {
+    var e = restVec();
+    P.NAMES.forEach(function (name, i) {
+      var hits = countHits(text, Str.lexicon[name] || []);
+      var n = sat(hits.n * 1.05);
+      if (isGroundName(name)) e[i] = clamp01(e[i] + n * (1 - e[i]));
+      else e[i] = clamp01(1 - (1 - e[i]) * (1 - n));
+    });
+    var hardHit = P.HARD.concat(P.PROCESS).some(function (n) {
+      return e[P.NAMES.indexOf(n)] >= 0.25;
+    });
+    if (hardHit) {
+      P.GROUND.forEach(function (n) {
+        var i = P.NAMES.indexOf(n);
+        e[i] = clamp01(e[i] - 0.18);
+      });
+    }
+    return e.map(r2);
+  }
+
+  function mixState(prev, reading) {
+    var a = P.SESSION_MIX;
+    return prev.map(function (x, i) { return r2(clamp01((1 - a) * x + a * reading[i])); });
+  }
+
+  function distHome(e) {
+    var h = homeVec();
+    return norm(e.map(function (x, i) { return x - h[i]; }));
+  }
+
+  function stepSize(e) {
+    return Math.min(P.A_MAX, P.A0 + P.K_DIST * distHome(e));
+  }
+
+  /** s_j: grounding movers press hard/process movers above home. */
+  function sVec(e) {
+    var h = homeVec();
+    return e.map(function (ej, j) {
+      var name = P.NAMES[j];
+      if (isGroundName(name) || ej <= h[j]) return 0;
+      var press = 0;
+      P.EDGES.forEach(function (ed) {
+        if (ed[1] !== name) return;
+        var gi = P.NAMES.indexOf(ed[0]);
+        if (gi >= 0) press += Math.min(0, ed[2]) * h[gi];
+      });
+      return ej * press;
+    });
+  }
+
+  function stepNext(e) {
+    var h = homeVec();
+    var a = stepSize(e);
+    var s = sVec(e);
+    return e.map(function (x, j) {
+      return r2(clamp01(x + a * (h[j] - x) + P.B * s[j]));
+    });
+  }
+
+  /** act(): name the mover that moved most toward home. */
+  function actName(before, after) {
+    var h = homeVec();
+    var best = P.NAMES[0], gain = -Infinity;
+    for (var i = 0; i < before.length; i++) {
+      var g = Math.abs(before[i] - h[i]) - Math.abs(after[i] - h[i]);
+      if (g > gain) { gain = g; best = P.NAMES[i]; }
+    }
+    return { mover: best, gain: r2(gain) };
+  }
+
+  function step(e) {
+    var next = stepNext(e);
+    return { e: next, act: actName(e, next), a: r2(stepSize(e)) };
+  }
+
+  function dInner(e) {
+    var hard = [], ground = [];
+    P.NAMES.forEach(function (n, i) {
+      if (isGroundName(n)) ground.push(e[i]);
+      else hard.push(e[i]);
+    });
+    return r2(clamp01(P.INNER_HARD_W * mean(hard) + P.INNER_GROUND_W * (1 - mean(ground))));
+  }
+
+  function harmStrength(text) {
+    return cue(countHits(text, Str.harmCues).n);
+  }
+
+  function needStrength(intent) {
+    var t = lower(intent);
+    if (!t) return 0;
+    if (/\?/.test(intent) || Str.doorway.intentLeads.some(function (p) { return t.indexOf(p) >= 0; })) return 0.55;
+    return 0.2;
+  }
+
+  function dOuter(F) {
+    var U = F.unsafe ? 1 : 0;
+    return r2(clamp01(P.OUTER_UNSAFE_W * U + P.OUTER_HARM_W * (F.harm || 0) + P.OUTER_NEED_W * (F.need || 0)));
+  }
+
+  function congruenceGap(e, F) {
+    var di = dInner(e), dout = dOuter(F);
+    return { dInner: di, dOuter: dout, delta: r2(di - dout) };
+  }
+
+  function loopScore(text, e) {
+    var rum = e[P.NAMES.indexOf("rumination")];
+    var phrases = cue(countHits(text, Str.doorway.loopPhrases).n);
+    var toks = tokens(text);
+    var uniq = {};
+    toks.forEach(function (w) { uniq[w] = 1; });
+    var repeat = toks.length >= 8 ? clamp01(2 * Math.max(0, 0.5 - Object.keys(uniq).length / toks.length)) : 0;
+    return r2(clamp01(P.LOOP_RUM_W * rum + P.LOOP_PHRASE_W * phrases + P.LOOP_REPEAT_W * repeat));
+  }
+
+  function chaosHits(text) {
+    var all = []
+      .concat(Str.chaos.absolutist, Str.chaos.labels, Str.chaos.contempt, Str.chaos.coerce);
+    return countHits(text, all);
+  }
+
+  function lexicalCost(text, e, triggers) {
+    var chaos = chaosHits(text);
+    var trig = 0;
+    var t = lower(text);
+    (triggers || []).forEach(function (w) {
+      if (!w) return;
+      var re = new RegExp("\\b" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b");
+      if (re.test(t)) trig += 1;
+    });
+    var labels = countHits(text, Str.chaos.labels).n;
+    var hardVals = P.HARD.concat(P.PROCESS).map(function (n) { return e[P.NAMES.indexOf(n)]; });
+    var hard = mean(hardVals);
+    var stacked = hardVals.filter(function (x) { return x >= 0.35; }).length;
+    var L = clamp01(
+      chaos.n * P.CHAOS_COST + trig * P.TRIGGER_COST + labels * P.LABEL_COST
+      + P.LOAD_FROM_HARD * hard + P.HARD_STACK_W * Math.max(0, stacked - 1) / 4
+    );
+    return { L: r2(L), chaos: chaos, triggerHits: trig, labels: labels };
+  }
+
+  function scoreS(R, delta, L) {
+    return r2(clamp01(P.W1 * R + P.W2 * Math.abs(delta) + P.W3 * L));
+  }
+
+  function isCrisis(text) {
+    var t = lower(text);
+    return Str.doorway.crisis.some(function (p) { return t.indexOf(p) >= 0; });
+  }
+
+  /** Split raw language into Emotional Channel E and Clean Intent I. */
+  function doorway(text) {
+    var raw = String(text || "").trim();
+    var t = lower(raw);
+    var feelingHits = countHits(raw, Str.doorway.feelingWords);
+    var loopHits = countHits(raw, Str.doorway.loopPhrases);
+    var load = r2(clamp01(0.18 * feelingHits.n + 0.22 * loopHits.n + 0.12 * chaosHits(raw).n));
+
+    var sentences = raw.split(/(?<=[.!?])\s+/).filter(Boolean);
+    var intentParts = [];
+    sentences.forEach(function (s) {
+      var sl = lower(s);
+      var lead = Str.doorway.intentLeads.some(function (p) { return sl.indexOf(p) >= 0; });
+      if (lead || /\?/.test(s)) intentParts.push(s.trim());
+    });
+    var intent = intentParts.join(" ").trim();
+    if (!intent) {
+      // Drop leading self-attack clauses, keep the remainder as the working intent.
+      intent = raw
+        .replace(/\b(i am|i'm) (so |really )?(stupid|worthless|a failure|useless|an idiot)[,.]?\s*/ig, "")
+        .replace(/\b(always|never|everything|nothing)\b/ig, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+    if (!intent) intent = raw;
+
+    return {
+      E: {
+        raw: raw,
+        feelingHits: feelingHits.hits,
+        loopHits: loopHits.hits,
+        load: load,
+        tone: feelingHits.n || loopHits.n ? "loaded" : "plain"
+      },
+      I: {
+        text: intent,
+        isQuestion: /\?/.test(intent) || /^(can|could|will|would|how|what|when|where|why)\b/i.test(intent)
+      }
+    };
+  }
+
+  function bucketWords() {
+    var out = [];
+    Object.keys(Str.buckets).forEach(function (b) { out = out.concat(Str.buckets[b]); });
+    return out;
+  }
+
+  function inChaos(word) {
+    var w = lower(word);
+    var all = [].concat(Str.chaos.absolutist, Str.chaos.labels, Str.chaos.contempt, Str.chaos.coerce);
+    return all.indexOf(w) >= 0;
+  }
+
+  function wordCost(word, e, triggers, L) {
+    var w = lower(word);
+    var c = 0;
+    if (inChaos(w)) c += P.CHAOS_COST;
+    if ((triggers || []).indexOf(w) >= 0) c += P.TRIGGER_COST;
+    if (Str.chaos.labels.indexOf(w) >= 0) c += P.LABEL_COST;
+    return r2(L + c);
+  }
+
+  /**
+   * Filter a candidate reply (or the raw text) through the swap map and T_u.
+   * Returns filtered text plus a list of swaps/blocks.
+   */
+  function filterText(text, e, triggers, L) {
+    var swaps = [];
+    var out = String(text || "");
+    var trig = triggers || [];
+
+    function replaceWord(from, to, blocked) {
+      var re = new RegExp("\\b" + from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "ig");
+      if (!re.test(out) && lower(text).indexOf(from) < 0) return;
+      re.lastIndex = 0;
+      if (blocked) {
+        out = out.replace(re, "[…]");
+        swaps.push({ from: from, to: null, blocked: true });
+      } else {
+        out = out.replace(re, to);
+        swaps.push({ from: from, to: to, blocked: false });
+      }
+    }
+
+    // Personal triggers first: always override.
+    trig.forEach(function (w) {
+      var mapped = Str.swapMap[w];
+      var cost = wordCost(w, e, trig, L);
+      if (mapped && cost < P.R_CEILING + 0.2) replaceWord(w, mapped, false);
+      else replaceWord(w, null, true);
+    });
+
+    Object.keys(Str.swapMap).forEach(function (from) {
+      if (trig.indexOf(from) >= 0) return;
+      var re = new RegExp("\\b" + from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i");
+      if (!re.test(out)) return;
+      var cost = wordCost(from, e, trig, L);
+      if (inChaos(from) || cost >= P.R_CEILING) replaceWord(from, Str.swapMap[from], false);
+    });
+
+    // Multi-word chaos phrases
+    Str.chaos.contempt.concat(Str.chaos.coerce).forEach(function (phrase) {
+      if (phrase.indexOf(" ") < 0) return;
+      if (lower(out).indexOf(phrase) >= 0) {
+        var to = Str.swapMap[phrase] || "this is hard";
+        out = out.replace(new RegExp(phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig"), to);
+        swaps.push({ from: phrase, to: to, blocked: false });
+      }
+    });
+
+    return { text: out.replace(/\s+/g, " ").trim(), swaps: swaps };
+  }
+
+  function allowedVocabulary(triggers) {
+    var banned = {};
+    [].concat(Str.chaos.absolutist, Str.chaos.labels, Str.chaos.contempt, triggers || []).forEach(function (w) {
+      banned[lower(w)] = 1;
+    });
+    return bucketWords().filter(function (w) { return !banned[w]; });
+  }
+
+  var EQ = {
+    clamp01: clamp01,
+    r2: r2,
+    sat: sat,
+    cue: cue,
+    tokens: tokens,
+    parseTriggers: parseTriggers,
+    restVec: restVec,
+    homeVec: homeVec,
+    readMovers: readMovers,
+    mixState: mixState,
+    distHome: distHome,
+    stepSize: stepSize,
+    sVec: sVec,
+    stepNext: stepNext,
+    actName: actName,
+    step: step,
+    dInner: dInner,
+    harmStrength: harmStrength,
+    needStrength: needStrength,
+    dOuter: dOuter,
+    congruenceGap: congruenceGap,
+    loopScore: loopScore,
+    chaosHits: chaosHits,
+    lexicalCost: lexicalCost,
+    scoreS: scoreS,
+    isCrisis: isCrisis,
+    doorway: doorway,
+    filterText: filterText,
+    wordCost: wordCost,
+    allowedVocabulary: allowedVocabulary,
+    inChaos: inChaos
+  };
+
+  if (typeof module !== "undefined" && module.exports) module.exports = EQ;
+  root.SL_EQ = EQ;
+})(typeof self !== "undefined" ? self : this);

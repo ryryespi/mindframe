@@ -14,6 +14,7 @@ These pages run on GitHub Pages from this repo. They are conceptual sandboxes, n
 - [Rest State host demo](https://ryryespi.github.io/mindframe/rest-state/app/host-demo.html) — the same pause menu inside a busy stand-in environment. From [The Rest State](rest-state/The-Rest-State.pdf).
 - [MindFrame Now (pick your state, get your card in under a minute)](https://ryryespi.github.io/mindframe/apps/now/) — offline card from the State Finder, with an affirmation, words, and a grounding step. Optional save hands the entry to MindFrame Log on this site.
 - [MindFrame Log (long-term logging, trends, reports, training)](https://ryryespi.github.io/mindframe/apps/log/) — daily log, trends, reports, and training drills. Data stays in this browser.
+- [Safe-Lexicon Congruence](https://ryryespi.github.io/mindframe/apps/safe-lexicon/) — write raw words, then Update. The page separates feeling from clean intent, filters high-cost wording, and keeps math behind a toggle. From the [Safe-Lexicon Congruence Model](research/safe-lexicon-congruence/Safe-Lexicon-Congruence-Model.md).
 - [Research notes](https://ryryespi.github.io/mindframe/research/index.html) — the index of the papers and toy simulations these apps come from.
 
 `esc_simulator.py` is Python-only. The dashboard above is a small page, not that script: [esc-four-box-architecture/src/esc_simulator.py](esc-four-box-architecture/src/esc_simulator.py).
@@ -785,7 +786,7 @@ Every source below was checked in October 2026. Journal articles were checked ag
 
 [Project Ariel](https://ryryespi.github.io/mindframe/ariel/) is a separate offline canvas in [`ariel/`](ariel/). Conceptual, not validated science.
 
-This week's research notes (After the Line, the Void-State Framework, the Gated Line, the Ariel Suite paper, and Ariel Students) are listed in [`research/`](research/). Later notes add [Coherence Under Decay](research/coherence-under-decay/Coherence-Under-Decay.pdf) and the [quantum boundary proposal](research/quantum-boundary/Quantum-Boundary-Proposal.pdf). Conceptual, not validated science, and not new physics. The live sandbox is the [Ariel Marketplace](https://ryryespi.github.io/mindframe/ariel/marketplace/), also a Suite tab. The companion code for the Fourth Box paper is [ESC & Four-Box Architecture (code)](esc-four-box-architecture/).
+This week's research notes (After the Line, the Void-State Framework, the Gated Line, the Ariel Suite paper, and Ariel Students) are listed in [`research/`](research/). Later notes add [Coherence Under Decay](research/coherence-under-decay/Coherence-Under-Decay.pdf) and the [quantum boundary proposal](research/quantum-boundary/Quantum-Boundary-Proposal.pdf). The [Safe-Lexicon Congruence Model](research/safe-lexicon-congruence/Safe-Lexicon-Congruence-Model.md) specifies a self-reflection and communication-practice tool; the live page is [apps/safe-lexicon/](apps/safe-lexicon/). Conceptual, not validated science, and not new physics. The live sandbox is the [Ariel Marketplace](https://ryryespi.github.io/mindframe/ariel/marketplace/), also a Suite tab. The companion code for the Fourth Box paper is [ESC & Four-Box Architecture (code)](esc-four-box-architecture/).
 
 ## Privacy
 

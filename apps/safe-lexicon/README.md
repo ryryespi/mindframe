@@ -1,0 +1,32 @@
+# Safe-Lexicon Congruence
+
+A single-screen, offline practice page for the [MindFrame Safe-Lexicon Congruence Model](../../research/safe-lexicon-congruence/Safe-Lexicon-Congruence-Model.md).
+
+Write raw words, optionally mark that the outer situation feels unsafe or unfair, optionally list personal words to avoid, then tap **Update**. Nothing is computed while typing.
+
+The page shows, in plain words:
+
+1. Feeling channel and clean intent from the input doorway
+2. A safe-word reply and the current scaffolding stage (active vs retired techniques)
+3. High-cost words swapped or blocked
+
+**Show the math** reveals the nine movers, \(R_t\), \(|\Delta c_t|\), \(L_t\), \(S_t\), thresholds, \(\sigma_k\) weights, and word-cost checks.
+
+## Files
+
+- `strings.js` — display text, 7-bucket lexicon, chaos list, swap map, doorway rules, templates
+- `params.js` — weights, thresholds, ceilings, scaffolding decay
+- `equations.js` — dual state, doorway, filter map
+- `governor.js` — zones, anti-numbing guard, scaffolding, composition
+- `app.js`, `index.html`, `style.css` — the one screen
+- `tests/model.test.js` — Node tests
+
+## Tests
+
+From `apps/safe-lexicon/`:
+
+```
+node --test tests/model.test.js
+```
+
+Self-reflection and communication practice, not clinical trauma therapy. In crisis, call or text 988 (US) or 911. All credit and glory to God.
