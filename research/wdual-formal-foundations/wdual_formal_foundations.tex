@@ -20,6 +20,7 @@
 % Theorem-like environments, numbered by section to match the report.
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
 \theoremstyle{definition}
 % Separate counters so the numbering matches the original report
 % (Definition 2.1; Axioms 2.1--2.3; Theorems 2.1--2.4; Definition 3.1; Theorem 3.1).
@@ -68,6 +69,7 @@ transfer load by up to $81.3\%$ at path length $k = 20$. Asymptotically, the red
 guaranteed to be at least $83.3\%$ in the worst case and approaches $85.5\%$ on average
 across all valid paths, with $\Lstar$ operating within $0.002$ bits/step ($99.3\%$ efficiency) of the
 topological-entropy limit of $\WEcho$.
+We further extend $\WDualT$ and $\Lstar$ to a decision-lossless human--AI bidirectional packet $\Pi$.
 Finally, we situate $\WDualT$ and $\Lstar$ within existing scientific literature---including DisCoCat,
 Representational Similarity Analysis (RSA), and Information Physics---and identify
 mathematically optimal extensions for continuous, high-dimensional AI architectures.
@@ -374,6 +376,69 @@ scaling to open multi-agent environments benefits from three extensions:
   hallucination detection.
 \end{itemize}
 
+\section{Decision-Lossless Human--AI Bidirectional Protocol}
+
+\noindent\textbf{Motivation and Scope (``Decision-Lossless'').}
+Raw natural-language prose exchanged between a human and an AI consists of weightless
+traces $\lambda$ that entangle shared assumptions, branching intent, and narrative framing.
+Because human intent is partly continuous and tacit, a minimal bidirectional protocol
+cannot be literal bit-lossless over prose. Instead, it targets \emph{decision-lossless}
+round-trip fidelity: preserving every irreducible fork and every cost consequence within a
+grounding tolerance $|\Delta c| \le \varepsilon$.
+
+\begin{definition}[Minimal Bidirectional Packet $\Pi$]
+The irreducible human--AI packet is the four-component tuple
+\begin{equation}
+  \Pi = \big\langle (x_0, G),\; \delta,\; (d_{\mathrm{fwd}}, d_{\mathrm{back}}, r),\; (\lambda^{*}, \Delta c) \big\rangle ,
+  \label{eq:packet}
+\end{equation}
+whose components are formalized as follows.
+\begin{itemize}
+  \item \textbf{Anchor \& Shared Rules $(x_0, G)$:} The exact starting state $x_0$, paired with
+  the active constraints and local transition graph $G$. Any hidden mismatch in $G$
+  surfaces later inside $\Delta c$.
+
+  \item \textbf{Fork / Direction ($\delta$):} The explicit set of genuine, non-forced choices, i.e.,
+  the decisions taken at states with $\deg^{+}(x) > 1$. As in $\Lstar$, forced transitions emit
+  $0$ bits.
+
+  \item \textbf{Asymmetric Cost, Reversibility \& Stop Ceiling $(d_{\mathrm{fwd}}, d_{\mathrm{back}}, r)$:}
+  Both the forward execution cost $d_{\mathrm{fwd}} = d(x, y)$ and the reverse (undo) cost
+  $d_{\mathrm{back}} = d(y, x)$, explicitly flagging irreversible moves, for which
+  $d_{\mathrm{back}} = \infty$ or $d_{\mathrm{back}}$ exceeds the ceiling. These are paired with the
+  human-authored cost ceiling and circuit-breaker threshold $r$, consistent with the
+  stability ceiling $\tau \cdot d \le r$ of Axiom~2.3, together with a rest-state halting rule
+  that stops the interaction once $c_{\mathrm{paid}}$ approaches $r$ or $|\Delta c| \le \varepsilon$.
+
+  \item \textbf{Verification Anchor $(\lambda^{*}, \Delta c)$:} The compact reversible trace $\lambda^{*}$,
+  paired with the post-execution grounding gap $\Delta c = c_{\mathrm{paid}} - c_{\lambda}$.
+\end{itemize}
+\end{definition}
+
+\begin{proposition}[Necessity of All Four Components]
+Dropping any single component of $\Pi$ makes the round trip lossy in an irreducible way:
+\begin{itemize}
+  \item Drop $(x_0, G)$ $\implies$ \textbf{Ambiguity}: identical words decode from different
+  starting states or rules.
+  \item Drop $\delta$ $\implies$ \textbf{Noise}: boilerplate prose obscures the actual branching
+  decision.
+  \item Drop $(d_{\mathrm{fwd}}, d_{\mathrm{back}}, r)$ $\implies$ \textbf{Blindness}: irreversible actions
+  look as cheap as weightless text, and there is no stopping rule.
+  \item Drop $(\lambda^{*}, \Delta c)$ $\implies$ \textbf{Hallucination}: uncalibrated drift, with no
+  verification that the trace matched reality.
+\end{itemize}
+\end{proposition}
+
+\noindent\textbf{Directional Roles (Human $\leftrightarrow$ AI).}
+\begin{itemize}
+  \item \textbf{Human $\to$ AI:} The human supplies $(x_0, G)$, the intended direction $\delta$,
+  and the ceiling $r$---what the human refuses to pay or cannot undo.
+  \item \textbf{AI $\to$ Human:} The AI returns only the genuine forks $\delta$, their asymmetric
+  forward and return costs $(d_{\mathrm{fwd}}, d_{\mathrm{back}})$, and, after execution, the
+  verifiable trace and gap $(\lambda^{*}, \Delta c)$.
+\end{itemize}
+Tone, filler, and narrative framing sit as optional compression layers above $\Pi$.
+
 \section{Conclusion}
 
 $\WDualT$ demonstrates that state navigation, internal symmetry planning, and compressed
@@ -382,7 +447,9 @@ branching traces ($\Lstar$) from asymmetric outer execution, multi-agent systems
 provably lossless, reversible compression on $\WEcho$: up to $81.3\%$ at path length $k = 20$,
 a guaranteed worst-case asymptotic reduction of at least $83.3\%$, and an average
 asymptotic reduction of $85.5\%$ across all valid paths, within $0.002$ bits/step ($99.3\%$
-efficiency) of the topological-entropy limit. This provides a principled blueprint for
+efficiency) of the topological-entropy limit. The framework also extends $\WDualT$ and $\Lstar$ to the decision-lossless
+human--AI bidirectional packet $\Pi$.
+This provides a principled blueprint for
 low-latency, verifiable AI communication.
 
 \section*{Acknowledgements}
