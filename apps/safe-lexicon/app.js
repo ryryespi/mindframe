@@ -25,6 +25,17 @@
     $("triggers").setAttribute("placeholder", Str.ui.triggersPlaceholder);
     setText("update", "update");
     setText("reset", "reset");
+    setText("resetSeq", "resetSeq");
+    setText("resetHead", "resetHead");
+    setText("resetDid1", "stepDone");
+    setText("steadierAsk", "steadierAsk");
+    setText("steadierYes", "steadierYes");
+    setText("steadierNo", "steadierNo");
+    setText("startCount", "startCount");
+    setText("resetContinue", "continueStep");
+    setText("checkFact", "checkFact");
+    setText("factLabel", "factLabel");
+    $("resetFact").setAttribute("placeholder", Str.ui.factPlaceholder);
     setText("copy", "copy");
     setText("mathLabel", "mathToggle");
     setText("privacy", "privacy");
@@ -64,7 +75,8 @@
       "act: " + r.act.mover + "  a(e)=" + r.a,
       "world=" + r.world + "  coords=" + ((r.move && r.move.coords) || []).join(","),
       "move: " + (r.move ? (r.move.from + " -> " + r.move.to + "  d_fwd=" + r.move.d_fwd + "  d_back=" + r.move.d_back + "  paid=" + r.paid) : "none"),
-      "S_t=" + r.S.toFixed(2) + "  σ stage=" + r.stage
+      "S_t=" + r.S.toFixed(2) + "  σ stage=" + r.stage,
+      "reset f=" + (session.f != null ? session.f.toFixed(2) : "") + "  boundary sigma=" + (session.boundSigma != null ? session.boundSigma.toFixed(2) : "") + "  step=" + ((session.reset && session.reset.step) || 0) + "  loadAfter1=" + (session.reset && session.reset.loadAfter1 != null ? session.reset.loadAfter1 : "none")
     ];
     $("math").textContent = lines.join("\n");
   }
@@ -142,6 +154,7 @@
     }
     session = result.session;
     render(result);
+    if (result.resetSuggest) showResetSuggest();
   }
 
   function onDoor(word) {
@@ -151,9 +164,81 @@
     render(result);
   }
 
+  var countTimer = null;
+  function showResetSuggest() {
+    $("resetCard").classList.remove("hidden");
+    $("resetSuggest").hidden = false;
+    $("resetSuggest").textContent = Str.ui.resetSuggest;
+  }
+  function renderReset(view) {
+    session = view.session;
+    $("resetCard").classList.remove("hidden");
+    $("resetTitle").textContent = view.title || "";
+    $("resetBody").textContent = view.body || "";
+    $("resetNote").textContent = view.note || "";
+    function show(id, on) {
+      $(id).hidden = !on;
+      $(id).classList.toggle("hidden", !on);
+    }
+    show("resetStep1Actions", view.active && view.step === 1 && !view.didStep1 && !view.stopped);
+    show("resetSteadier", view.askSteadier);
+    show("resetStep2", view.step === 2 && !view.stopped);
+    show("resetStep3", view.showFact);
+    $("resetContinue").disabled = !view.pauseDone;
+    if (view.step === 2 && view.pauseDone) $("resetCount").textContent = Str.reset.countDone;
+    $("resetFactNote").textContent = view.factNote || "";
+    if (view.stopped && last) {
+      last.world = "stillHarbor";
+      last.worldName = Str.worlds.stillHarbor.name;
+      last.worldRole = Str.worlds.stillHarbor.role;
+      last.trail = session.trail;
+      last.trailText = session.trail.map(function (id) { return Str.worlds[id].name; }).join(Str.templates.trailJoin);
+      if (!$("out").classList.contains("hidden") && !$("practice").hidden) {
+        $("worldName").textContent = last.worldName + " · " + last.worldRole;
+        $("worldTrail").textContent = last.trailText;
+        $("worldAtmosphere").textContent = Str.worlds.stillHarbor.atmosphere.replace("{{feelingBit}}", "").replace("{{intentBit}}", "").replace(/\s+/g, " ").trim();
+      }
+    }
+    showMath();
+  }
+  function onResetSeq() {
+    if (countTimer) { clearInterval(countTimer); countTimer = null; }
+    renderReset(Gov.resetStart(session, last));
+  }
+  function onDid1() {
+    renderReset(Gov.resetAfterStep1(session, last));
+  }
+  function onSteadier(yes) {
+    renderReset(Gov.resetSteadier(session, last, yes));
+  }
+  function onStartCount() {
+    if (countTimer) clearInterval(countTimer);
+    var n = P.RESET_PAUSE_SEC;
+    $("resetCount").textContent = Gov.fill(Str.reset.counting, { n: String(n) });
+    countTimer = setInterval(function () {
+      n -= 1;
+      if (n <= 0) {
+        clearInterval(countTimer);
+        countTimer = null;
+        renderReset(Gov.resetPauseDone(session, last));
+      } else {
+        $("resetCount").textContent = Gov.fill(Str.reset.counting, { n: String(n) });
+      }
+    }, 1000);
+  }
+  function onResetContinue() {
+    renderReset(Gov.resetFinishStep2(session, last));
+  }
+  function onCheckFact() {
+    renderReset(Gov.resetCheckFact(session, last, $("resetFact").value, $("triggers").value));
+  }
+
   function onReset() {
+    if (countTimer) { clearInterval(countTimer); countTimer = null; }
     session = Gov.createSession();
     last = null;
+    $("resetCard").classList.add("hidden");
+    $("resetFact").value = "";
     $("input").value = "";
     $("unsafe").checked = false;
     $("triggers").value = "";
@@ -189,6 +274,13 @@
   applyChrome();
   $("update").addEventListener("click", onUpdate);
   $("reset").addEventListener("click", onReset);
+  $("resetSeq").addEventListener("click", onResetSeq);
+  $("resetDid1").addEventListener("click", onDid1);
+  $("steadierYes").addEventListener("click", function () { onSteadier(true); });
+  $("steadierNo").addEventListener("click", function () { onSteadier(false); });
+  $("startCount").addEventListener("click", onStartCount);
+  $("resetContinue").addEventListener("click", onResetContinue);
+  $("checkFact").addEventListener("click", onCheckFact);
   $("copy").addEventListener("click", onCopy);
   $("mathToggle").addEventListener("change", showMath);
   $("input").addEventListener("keydown", function (ev) {

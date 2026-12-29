@@ -29,7 +29,25 @@
       world: P.START_WORLD,
       trail: [P.START_WORLD],
       paid: 0,
-      lastMove: null
+      lastMove: null,
+      f: P.RESET_F_START,
+      boundSigma: P.RESET_SIGMA_START,
+      reset: idleReset()
+    };
+  }
+
+  function idleReset() {
+    return {
+      active: false,
+      step: 0,
+      stopped: false,
+      didStep1: false,
+      steadier: null,
+      pauseDone: false,
+      loadAfter1: null,
+      fact: "",
+      factNote: "",
+      flags: null
     };
   }
 
@@ -292,7 +310,13 @@
     next.trail = result.trail;
     next.paid = result.paid;
     next.lastMove = result.move;
+    next.f = session.f != null ? session.f : P.RESET_F_START;
+    next.boundSigma = session.boundSigma != null ? session.boundSigma : P.RESET_SIGMA_START;
+    next.reset = session.reset || idleReset();
     result.session = next;
+    result.f = next.f;
+    result.boundSigma = next.boundSigma;
+    result.resetSuggest = zone >= 4 || S >= P.R_CEILING;
 
     return result;
   }
@@ -383,8 +407,154 @@
     next.trail = result.trail;
     next.paid = result.paid;
     next.lastMove = result.move;
+    next.f = session.f;
+    next.boundSigma = session.boundSigma;
+    next.reset = session.reset || idleReset();
     result.session = next;
+    result.f = next.f;
+    result.boundSigma = next.boundSigma;
     return result;
+  }
+
+  function copySession(session) {
+    var next = {};
+    Object.keys(session).forEach(function (k) { next[k] = session[k]; });
+    next.reset = {};
+    Object.keys(session.reset || idleReset()).forEach(function (k) { next.reset[k] = session.reset[k]; });
+    return next;
+  }
+
+  function resetView(session, last) {
+    var R = Str.reset;
+    var st = session.reset || idleReset();
+    var view = {
+      session: session,
+      active: st.active,
+      step: st.step,
+      stopped: st.stopped,
+      title: "",
+      body: "",
+      note: "",
+      didStep1: !!st.didStep1,
+      askSteadier: st.step === 1 && st.didStep1 && st.steadier == null && !st.stopped,
+      showCount: st.step === 2,
+      pauseSec: P.RESET_PAUSE_SEC,
+      pauseDone: st.pauseDone,
+      showFact: st.step === 3 && !st.stopped,
+      factNote: st.factNote,
+      suggest: !!(last && last.resetSuggest)
+    };
+    if (!st.active) {
+      view.body = Str.ui.resetIdle;
+      return view;
+    }
+    if (st.stopped) {
+      view.title = R.step1Title;
+      view.body = R.stopRest;
+      return view;
+    }
+    if (st.step === 1) {
+      view.title = R.step1Title;
+      view.body = R.step1Body;
+      view.note = R.step1Note;
+    } else if (st.step === 2) {
+      view.title = R.step2Title;
+      view.body = R.step2Body;
+      view.note = R.step2Note;
+    } else if (st.step === 3) {
+      view.title = R.step3Title;
+      view.body = R.step3Body;
+      view.note = R.step3Note;
+    }
+    return view;
+  }
+
+  /** Start the guided Reset sequence at step 1. */
+  function resetStart(session, last) {
+    session = copySession(session || createSession());
+    session.reset = idleReset();
+    session.reset.active = true;
+    session.reset.step = 1;
+    return resetView(session, last);
+  }
+
+  /** After step 1, record whether load is still at or above r. */
+  function resetAfterStep1(session, last) {
+    session = copySession(session);
+    var S = last && typeof last.S === "number" ? last.S : 0;
+    session.reset.loadAfter1 = EQ.resetLoadAfterStep1(S);
+    session.reset.step = 1;
+    session.reset.didStep1 = true;
+    session.reset.steadier = null;
+    return resetView(session, last);
+  }
+
+  /**
+   * Stop-at-step-1 rule: if the person is not steadier, or load is still >= r,
+   * rest in Still Harbor and do not open steps 2 or 3.
+   */
+  function resetSteadier(session, last, yes) {
+    session = copySession(session);
+    var load = session.reset.loadAfter1;
+    if (load == null) load = EQ.resetLoadAfterStep1(last && last.S);
+    session.reset.loadAfter1 = load;
+    session.reset.steadier = !!yes;
+    var stillHigh = load >= P.R_CEILING;
+    if (!yes || stillHigh) {
+      session.reset.stopped = true;
+      session.reset.step = 1;
+      session.world = "stillHarbor";
+      var trail = (session.trail || [P.START_WORLD]).slice();
+      if (trail[trail.length - 1] !== "stillHarbor") trail.push("stillHarbor");
+      session.trail = trail;
+    } else {
+      session.reset.step = 2;
+      session.reset.pauseDone = false;
+    }
+    return resetView(session, last);
+  }
+
+  /** Mark the optional 5-second pause as finished. The UI starts the count. */
+  function resetPauseDone(session, last) {
+    session = copySession(session);
+    if (session.reset.step === 2) session.reset.pauseDone = true;
+    return resetView(session, last);
+  }
+
+  /** Leave step 2 only after the pause, then cut striving friction f. */
+  function resetFinishStep2(session, last) {
+    session = copySession(session);
+    if (session.reset.step !== 2 || !session.reset.pauseDone) return resetView(session, last);
+    session.f = EQ.cutFriction(session.f);
+    session.reset.step = 3;
+    return resetView(session, last);
+  }
+
+  /** Check a step-3 fact against the safe-word filter and the flag lists. */
+  function resetCheckFact(session, last, text, triggers) {
+    session = copySession(session);
+    var raw = String(text || "").trim();
+    if (!raw) {
+      session.reset.factNote = Str.reset.factEmpty;
+      return resetView(session, last);
+    }
+    var e = (last && last.e) || session.e;
+    var L = (last && last.L) || 0;
+    var filtered = EQ.filterText(raw, e, EQ.parseTriggers(triggers), L);
+    var flag = EQ.flagResetFact(raw);
+    session.reset.fact = filtered.text;
+    session.reset.flags = flag;
+    if (flag.flagged) {
+      session.reset.factNote = fill(Str.reset.factFlag, {
+        kind: Str.reset.kinds[flag.kind],
+        word: flag.word,
+        suggest: Str.reset.suggests[flag.kind]
+      });
+    } else {
+      session.reset.factNote = Str.reset.factOk;
+      session.boundSigma = EQ.loosenBound(session.boundSigma);
+    }
+    return resetView(session, last);
   }
 
   var GOV = {
@@ -394,6 +564,13 @@
     stageOf: stageOf,
     update: update,
     clickDoor: clickDoor,
+    resetStart: resetStart,
+    resetAfterStep1: resetAfterStep1,
+    resetSteadier: resetSteadier,
+    resetPauseDone: resetPauseDone,
+    resetFinishStep2: resetFinishStep2,
+    resetCheckFact: resetCheckFact,
+    resetView: resetView,
     fill: fill
   };
 

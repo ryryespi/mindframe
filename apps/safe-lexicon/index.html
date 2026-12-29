@@ -30,10 +30,44 @@
 
     <div class="row">
       <button type="button" class="primary" id="update"></button>
+      <button type="button" class="ghost" id="resetSeq"></button>
       <button type="button" class="ghost" id="reset"></button>
     </div>
     <p class="quiet" id="privacy"></p>
     <p class="quiet" id="hint"></p>
+
+    <div class="card hidden" id="resetCard">
+        <h2 id="resetHead"></h2>
+        <p class="quiet" id="resetSuggest" hidden></p>
+        <p class="world-name" id="resetTitle"></p>
+        <p id="resetBody" class="copyable reply"></p>
+        <p class="quiet" id="resetNote"></p>
+        <div class="row" id="resetStep1Actions">
+          <button type="button" class="primary" id="resetDid1"></button>
+        </div>
+        <div id="resetSteadier" hidden>
+          <p id="steadierAsk"></p>
+          <div class="row">
+            <button type="button" class="primary" id="steadierYes"></button>
+            <button type="button" class="ghost" id="steadierNo"></button>
+          </div>
+        </div>
+        <div id="resetStep2" hidden>
+          <p id="resetCount" class="copyable"></p>
+          <div class="row">
+            <button type="button" class="ghost" id="startCount"></button>
+            <button type="button" class="primary" id="resetContinue"></button>
+          </div>
+        </div>
+        <div id="resetStep3" hidden>
+          <label class="lbl" for="resetFact" id="factLabel"></label>
+          <input type="text" id="resetFact" autocomplete="off">
+          <div class="row">
+            <button type="button" class="primary" id="checkFact"></button>
+          </div>
+          <p id="resetFactNote" class="copyable"></p>
+        </div>
+    </div>
 
     <section id="out" class="hidden" aria-live="polite">
       <div class="card" id="crisisBox" hidden></div>

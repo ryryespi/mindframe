@@ -105,7 +105,21 @@
       { from: "stillHarbor", to: "directSky", d_fwd: 2, d_back: 1 },
       { from: "directSky", to: "clearGround", d_fwd: 1, d_back: 2 },
       { from: "directSky", to: "stillHarbor", d_fwd: 1, d_back: 2 }
-    ]
+    ],
+
+    // ----- Reset sequence: pause, word flags, f and boundary-stiffness effects -----
+    RESET_PAUSE_SEC: 5,
+    RESET_F_START: 0.55,
+    RESET_SIGMA_START: 0.62,
+    RESET_STEP1_S_DROP: 0.16,     // capacity restored; load may fall below r
+    RESET_F_CUT: 0.22,            // step 2 cuts striving friction f
+    RESET_SIGMA_LOOSEN: 0.18,     // step 3 loosens boundary stiffness
+    RESET_SIGMA_FLOOR: 0.28,      // do not collapse into people-pleasing
+    RESET_FLAGS: {
+      defend: ["because", "but actually", "that's not true", "that is not true", "you always", "i never said"],
+      apologize: ["sorry", "i apologize", "apologies", "my fault", "forgive me"],
+      predict: ["they'll think", "they will think", "they'll be", "they will be", "what if they", "you'll think"]
+    }
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = P;

@@ -17,7 +17,8 @@
       triggersLabel: "Personal words to avoid",
       triggersPlaceholder: "comma-separated, e.g. failure, worthless",
       update: "Update",
-      reset: "Reset",
+      reset: "Start over",
+      resetSeq: "Reset",
       copy: "Copy",
       copied: "Copied.",
       mathToggle: "Show the math",
@@ -41,7 +42,47 @@
       trailHead: "World trail",
       doorsHead: "Doorway words",
       lensHead: "Safe-word lens",
-      worldHint: "Tap a doorway word to move. Typing still waits for Update."
+      worldHint: "Tap a doorway word to move. Typing still waits for Update.",
+      resetHead: "Reset sequence",
+      resetSuggest: "The load is at the rest ceiling. A Reset can start with step 1, then rest if you do not feel steadier.",
+      steadierAsk: "Do you feel steadier?",
+      steadierYes: "Yes, steadier",
+      steadierNo: "Not yet",
+      stepDone: "I did this",
+      startCount: "Start 5 seconds",
+      continueStep: "Continue",
+      checkFact: "Check this fact",
+      factLabel: "One short, plain fact",
+      factPlaceholder: "What you can or will do.",
+      resetIdle: "Reset walks through three steps, one at a time. Nothing moves on until you press a button."
+    },
+
+    reset: {
+      step1Title: "1. Physical Reset",
+      step1Body: "Exhale longer than you inhale once, drop your shoulders, and feel your feet on the floor.",
+      step1Note: "Restores capacity before you think.",
+      step2Title: "2. Drop the Grip",
+      step2Body: "Name the urge to fix, force, or win the moment, and do nothing about it for 5 seconds.",
+      step2Note: "Cuts striving friction f.",
+      step3Title: "3. Open Without Collapsing",
+      step3Body: "State one short, plain fact about what you can or will do. No defending, no apologizing, no predicting their reaction.",
+      step3Note: "Loosens boundary stiffness sigma without people-pleasing.",
+      stopRest: "Step 1 did not bring the load down. Stop here and rest in Still Harbor. Steps 2 and 3 can wait.",
+      counting: "Doing nothing about the urge: {{n}}",
+      countDone: "The 5 seconds are done. Continue when you are ready.",
+      factOk: "This stays with one plain fact.",
+      factFlag: "This line still {{kind}}: “{{word}}”. A plainer fact could be: {{suggest}}",
+      factEmpty: "Write one short fact, then check it.",
+      kinds: {
+        defend: "defends",
+        apologize: "apologizes",
+        predict: "predicts a reaction"
+      },
+      suggests: {
+        defend: "I can say what I need.",
+        apologize: "I can name the next step.",
+        predict: "I will do the next small thing."
+      }
     },
 
     worlds: {

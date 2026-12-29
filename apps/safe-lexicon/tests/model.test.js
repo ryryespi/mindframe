@@ -106,6 +106,71 @@ test("Bad-Environment guard redirects a forgive jump onto Open Road", () => {
   assert.doesNotMatch(jumped.atmosphere, /just forgive|stay anyway/i);
 });
 
+test("Reset sequence runs steps 1 to 2 to 3 when the person feels steadier", () => {
+  let session = Gov.createSession();
+  const last = Gov.update(session, { text: "I am here with the facts today.", unsafe: false, triggers: "" });
+  session = last.session;
+  let view = Gov.resetStart(session, last);
+  assert.equal(view.step, 1);
+  assert.match(view.body, /Exhale longer than you inhale once/);
+  view = Gov.resetAfterStep1(view.session, last);
+  assert.equal(view.askSteadier, true);
+  view = Gov.resetSteadier(view.session, last, true);
+  assert.equal(view.stopped, false);
+  assert.equal(view.step, 2);
+  assert.match(view.body, /do nothing about it for 5 seconds/);
+  view = Gov.resetPauseDone(view.session, last);
+  const fBefore = view.session.f;
+  view = Gov.resetFinishStep2(view.session, last);
+  assert.equal(view.step, 3);
+  assert.ok(view.session.f < fBefore, "step 2 should cut striving friction f");
+  const sigmaBefore = view.session.boundSigma;
+  view = Gov.resetCheckFact(view.session, last, "I can send the draft today.", "");
+  assert.equal(view.session.reset.flags.flagged, false);
+  assert.match(view.factNote, /plain fact/);
+  assert.ok(view.session.boundSigma < sigmaBefore, "step 3 should loosen boundary stiffness");
+  assert.ok(view.session.boundSigma >= P.RESET_SIGMA_FLOOR);
+});
+
+test("Reset stops at step 1 when the person is not steadier", () => {
+  let session = Gov.createSession();
+  const last = Gov.update(session, { text: "I am here with the facts today.", unsafe: false, triggers: "" });
+  let view = Gov.resetStart(last.session, last);
+  view = Gov.resetAfterStep1(view.session, last);
+  view = Gov.resetSteadier(view.session, last, false);
+  assert.equal(view.stopped, true);
+  assert.equal(view.step, 1);
+  assert.equal(view.session.world, "stillHarbor");
+  assert.match(view.body, /Stop here and rest/);
+  const blocked = Gov.resetFinishStep2(view.session, last);
+  assert.equal(blocked.step, 1);
+});
+
+test("Reset stops at step 1 when load is still at or above the Rest ceiling", () => {
+  const session = Gov.createSession();
+  const last = { S: 0.95, e: session.e, L: 0 };
+  let view = Gov.resetStart(session, last);
+  view = Gov.resetAfterStep1(view.session, last);
+  assert.ok(view.session.reset.loadAfter1 >= P.R_CEILING);
+  view = Gov.resetSteadier(view.session, last, true);
+  assert.equal(view.stopped, true);
+  assert.equal(view.session.world, "stillHarbor");
+});
+
+test("Reset step 3 flags defending, apologizing, or predicting words", () => {
+  let session = Gov.createSession();
+  const last = Gov.update(session, { text: "I am here with the facts today.", unsafe: false, triggers: "" });
+  let view = Gov.resetStart(last.session, last);
+  view = Gov.resetAfterStep1(view.session, last);
+  view = Gov.resetSteadier(view.session, last, true);
+  view = Gov.resetPauseDone(view.session, last);
+  view = Gov.resetFinishStep2(view.session, last);
+  const sorry = Gov.resetCheckFact(view.session, last, "Sorry, because they'll think I failed.", "");
+  assert.equal(sorry.session.reset.flags.flagged, true);
+  assert.match(sorry.factNote, /sorry|because|they'll think/i);
+  assert.match(sorry.factNote, /plainer fact/i);
+});
+
 test("Rest-State ceiling fallback sends overloaded navigation to Still Harbor", () => {
   const first = run("I am terrified, ashamed, furious, and hopeless. I can't stop replaying it over and over. Everything is ruined. I always fail. Everyone hates me. I hate myself. I can't breathe.");
   assert.equal(first.zone, 4);

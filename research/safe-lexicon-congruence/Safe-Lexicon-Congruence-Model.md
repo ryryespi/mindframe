@@ -375,6 +375,28 @@ Guardrails stay in force. If \(S_t \ge r\), the path turns to Still Harbor. If t
 
 The page shows a plain World Trail, the current world’s atmosphere, its safe-word lens, and the doorway that caused the move. Coordinates, \(d_{\mathrm{fwd}}\), \(d_{\mathrm{back}}\), \(S_t\), and \(\sigma_k\) stay behind **Show the math**.
 
+### Reset sequence
+
+Ryan’s Reset sequence runs in order \(1 \to 2 \to 3\):
+
+1. **Physical Reset.** Exhale longer than you inhale once, drop your shoulders, and feel your feet on the floor. (Restores capacity before you think.)
+2. **Drop the Grip.** Name the urge to fix, force, or win the moment, and do nothing about it for 5 seconds. (Cuts striving friction \(f\).)
+3. **Open Without Collapsing.** State one short, plain fact about what you can or will do. No defending, no apologizing, no predicting their reaction. (Loosens boundary stiffness \(\sigma\) without people-pleasing.)
+
+Mapping to the model:
+
+- Step 1 restores capacity. In the demo, load falls by a fixed drop. If the person does not feel steadier, **or** load is still at or above the Rest ceiling \(r\), the sequence stops and routes to Still Harbor. Steps 2 and 3 wait.
+- Step 2 cuts striving friction \(f\).
+- Step 3 loosens boundary stiffness \(\sigma\), with a floor so the loosening does not collapse into people-pleasing. The typed fact is checked by the safe-word filter. Defending, apologizing, or predicting words are flagged in plain language.
+
+The page walks the steps one at a time. Nothing auto-advances except an optional visible 5-second count in step 2 that the person starts. When the governor is already in the Rest zone, the page suggests Reset and still honors the stop-at-step-1 rule. How \(f\) and \(\sigma\) change stays behind **Show the math**. Boundary stiffness \(\sigma\) is not the scaffolding weight \(\sigma_k\).
+
+Grounding, used as practice context rather than as a claim that this sequence has been tested as a package:
+
+- Slow breathing with a longer exhale can lower arousal. Balban, Neri, Kogon, et al. (2023) found that brief structured respiration, especially exhale-focused cyclic sighing, improved mood and reduced physiological arousal relative to mindfulness meditation in a month-long randomized study (*Cell Reports Medicine*).
+- Step 2 is close to ACT urge surfing and defusion: notice the urge and do not have to act on it (Bowen & Marlatt, 2009; Masuda, Hayes, Sackett & Twohig, 2004).
+- Step 3 is close to assertive communication: a short, plain statement of what one can or will do, without defending, apologizing as collapse, or predicting the other person’s reaction (Speed, Goldstein & Goldfried, 2018).
+
 ---
 
 ## 8. End-to-end update (demo contract)
@@ -420,6 +442,7 @@ The page is a practice sandbox. It is not a clinic, not a crisis service, and no
 | Forgiveness separate from reconciliation and safety | Worthington REACH; MindFrame forgiveness notes |
 | Bounded reversible vocabulary and stop ceiling | WDual formal foundations (Cost, Search, Trace; packet \(\Pi\); ceiling \(r\)) |
 | Scaffolding that fades | Instructional fading as a design analogy; not a tested curriculum |
+| Reset sequence: longer exhale, urge pause, plain fact | Balban et al. 2023; Bowen & Marlatt 2009; Masuda et al. 2004; Speed et al. 2018 — practice context, not a tested package |
 
 All numbers in the demo are **open design choices**.
 
@@ -439,6 +462,7 @@ Grounded sources drawn on:
 - Trauma-informed grounding: safety, cost ceiling, exit, and non-flooding.
 - Everett L. Worthington Jr., the REACH forgiveness model, kept separate from compliance with harm.
 - Ryan Rey Espinosa, MindFrame formal foundations (nine movers, master step, Rest State) and WDual formal foundations (asymmetric cost, rest-state search, bounded branching trace, grounding gap \(\Delta c\), human-authored ceiling \(r\), bidirectional packet).
+- Reset-sequence practice context: Balban et al. (2023) cyclic sighing; Bowen & Marlatt (2009) urge surfing; Masuda, Hayes, Sackett & Twohig (2004) cognitive defusion; Speed, Goldstein & Goldfried (2018) assertive communication.
 
 ---
 
@@ -453,6 +477,10 @@ Grounded sources drawn on:
 - Gross, J. J. (1998). The emerging field of emotion regulation. *Review of General Psychology, 2*(3), 271–299.
 - Rogers, C. R. (1957). The necessary and sufficient conditions of therapeutic personality change. *Journal of Consulting Psychology, 21*(2), 95–103.
 - Rogers, C. R. (1961). *On becoming a person.* Houghton Mifflin.
+- Balban, M. Y., Neri, E., Kogon, M. M., Weed, L., Nouriani, B., Jo, B., Holl, G., Zeitzer, J. M., Spiegel, D., & Huberman, A. D. (2023). Brief structured respiration practices enhance mood and reduce physiological arousal. *Cell Reports Medicine, 4*(1), 100895. https://doi.org/10.1016/j.xcrm.2022.100895
+- Bowen, S., & Marlatt, A. (2009). Surfing the urge: Brief mindfulness-based intervention for college student smokers. *Psychology of Addictive Behaviors, 23*(4), 666–671. https://doi.org/10.1037/a0017127
+- Masuda, A., Hayes, S. C., Sackett, C. F., & Twohig, M. P. (2004). Cognitive defusion and self-relevant negative thoughts: Examining the impact of a ninety year old technique. *Behaviour Research and Therapy, 42*(4), 477–485. https://doi.org/10.1016/j.brat.2003.10.008
+- Speed, B. C., Goldstein, B. L., & Goldfried, M. R. (2018). Assertiveness training: A forgotten evidence-based treatment. *Clinical Psychology: Science and Practice, 25*(1), e12216. https://doi.org/10.1111/cpsp.12216
 - Worthington, E. L., Jr. (2006). *Forgiveness and reconciliation: Theory and application.* Routledge.
 - Grok Bot (2026). AI assistant credited for drafting, code, and research help on this note.
 

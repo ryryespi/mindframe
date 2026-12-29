@@ -506,8 +506,41 @@
     detectDoorways: detectDoorways,
     edgeCost: edgeCost,
     neighbors: neighbors,
-    navigateWorld: navigateWorld
+    navigateWorld: navigateWorld,
+    resetLoadAfterStep1: resetLoadAfterStep1,
+    cutFriction: cutFriction,
+    loosenBound: loosenBound,
+    flagResetFact: flagResetFact
   };
+
+  // ---------- Reset sequence math and step-3 word flags ----------
+  /** Step 1 restores capacity: load falls by a fixed drop, clipped at 0. */
+  function resetLoadAfterStep1(S) {
+    return r2(clamp01((Number(S) || 0) - P.RESET_STEP1_S_DROP));
+  }
+  /** Step 2 cuts striving friction f. */
+  function cutFriction(f) {
+    return r2(clamp01((Number(f) || 0) - P.RESET_F_CUT));
+  }
+  /** Step 3 loosens boundary stiffness sigma, without collapsing below the floor. */
+  function loosenBound(sigma) {
+    return r2(Math.max(P.RESET_SIGMA_FLOOR, clamp01((Number(sigma) || 0) - P.RESET_SIGMA_LOOSEN)));
+  }
+  /** Flag defending, apologizing, or predicting words in a step-3 fact. */
+  function flagResetFact(text) {
+    var t = lower(text);
+    var kinds = ["predict", "apologize", "defend"];
+    for (var i = 0; i < kinds.length; i++) {
+      var kind = kinds[i];
+      var list = P.RESET_FLAGS[kind] || [];
+      for (var j = 0; j < list.length; j++) {
+        if (t.indexOf(list[j]) >= 0) {
+          return { flagged: true, kind: kind, word: list[j] };
+        }
+      }
+    }
+    return { flagged: false, kind: null, word: null };
+  }
 
   if (typeof module !== "undefined" && module.exports) module.exports = EQ;
   root.SL_EQ = EQ;
