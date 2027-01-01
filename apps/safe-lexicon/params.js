@@ -119,7 +119,11 @@
       defend: ["because", "but actually", "that's not true", "that is not true", "you always", "i never said"],
       apologize: ["sorry", "i apologize", "apologies", "my fault", "forgive me"],
       predict: ["they'll think", "they will think", "they'll be", "they will be", "what if they", "you'll think"]
-    }
+    },
+
+    // ----- Identity vs passing markers: 1 = identity-defining, 0 = passing -----
+    MARK_W: { verb: 0.28, time: 0.22, scope: 0.18, source: 0.16, direction: 0.16 },
+    IDENTITY_CUT: 0.55
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = P;

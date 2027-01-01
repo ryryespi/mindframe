@@ -54,7 +54,58 @@
       checkFact: "Check this fact",
       factLabel: "One short, plain fact",
       factPlaceholder: "What you can or will do.",
-      resetIdle: "Reset walks through three steps, one at a time. Nothing moves on until you press a button."
+      resetIdle: "Reset walks through three steps, one at a time. Nothing moves on until you press a button.",
+      layerHead: "Experience, perception, and identity",
+      checkHead: "Three questions",
+      sentenceHead: "What each sentence is doing"
+    },
+
+    layers: {
+      experience: "Experience: this is what it is like. Honor the report. Do not argue with it.",
+      perception: "Perception: this is the mind's guess about the world. It can be wrong. Test it against the facts.",
+      identity: "Identity: this is being written into who you are. Keep only what is chosen.",
+      passing: "Passing: this can move through. It names a moment, not a whole self.",
+      rule: "Honor experience. Test perception. Choose identity. A harsh line is often a guess that got written into who you are."
+    },
+
+    checks: [
+      "Did I choose this, or did it just show up?",
+      "Is there a when in it? If not, add one.",
+      "Is this about what I did, or what I am?"
+    ],
+
+    kinds: {
+      experience: "experience",
+      perception: "perception claim",
+      "identity-chosen": "chosen identity",
+      "identity-harsh": "unchosen harsh identity",
+      passing: "passing language"
+    },
+
+    identity: {
+      healthy: [
+        "i'm someone who repairs", "i am someone who repairs",
+        "i am loved by god", "i'm loved by god",
+        "i keep my word", "i am someone who keeps my word"
+      ],
+      faith: ["loved by god", "god loves", "child of god", "i trust god", "lord jesus"],
+      harshTraits: ["stupid", "failure", "worthless", "broken", "useless", "idiot", "loser", "unlovable", "nothing"],
+      timeWords: ["today", "this morning", "right now", "tonight", "yesterday", "this afternoon", "this week"],
+      timeless: ["always", "never", "forever", "ever"],
+      global: ["everything", "everyone", "everybody", "nothing", "nobody", "no one"],
+      specific: ["this task", "that conversation", "this meeting", "that meeting", "this draft", "this"],
+      chosen: ["i choose", "i chose", "on purpose", "my values", "i keep"],
+      showed: ["just showed up", "under stress", "i can't help"],
+      prescribe: ["i must be", "i have to be", "i should be", "i need to be"],
+      experienceLeads: ["i feel", "i felt", "i'm feeling", "i am feeling", "i'm tired", "i am tired", "i'm having the thought"],
+      perceptionLeads: ["nobody", "no one", "everyone", "they think", "they never", "they always", "i am worthless", "i'm worthless"],
+      rewriteFailure: "I failed at this today.",
+      rewriteListen: "I didn't feel heard in {{where}}.",
+      rewriteBroken: "I'm having the thought that I'm broken, and I'm tired right now.",
+      rewriteGeneric: "I'm having the thought that {{claim}}, and this is about right now.",
+      honor: "This report can stand as experience.",
+      testFact: "This can be checked against what actually happened.",
+      protect: "This chosen line can stay. It is not flagged."
     },
 
     reset: {

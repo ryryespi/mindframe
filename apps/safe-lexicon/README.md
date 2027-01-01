@@ -11,10 +11,11 @@ The page shows, in plain words:
 3. High-cost words swapped or blocked
 4. The current psychological world, World Trail, and tappable doorway words
 5. Ryan’s 3-step Reset sequence, walked one button at a time, with a stop-at-step-1 rest rule
+6. Each typed sentence classed as experience, perception, chosen identity, harsh identity, or passing language, with the three self-check questions
 
 Doorway words in the text navigate after **Update**. After that, a doorway chip can move worlds without retyping. Rest-State and Bad-Environment guards can redirect a jump.
 
-**Show the math** reveals the nine movers, \(R_t\), \(|\Delta c_t|\), \(L_t\), \(S_t\), thresholds, \(\sigma_k\) weights, word-cost checks, world coordinates, asymmetric \(d_{\mathrm{fwd}}\) / \(d_{\mathrm{back}}\), striving friction \(f\), and boundary stiffness \(\sigma\).
+**Show the math** reveals the nine movers, \(R_t\), \(|\Delta c_t|\), \(L_t\), \(S_t\), thresholds, \(\sigma_k\) weights, word-cost checks, world coordinates, asymmetric \(d_{\mathrm{fwd}}\) / \(d_{\mathrm{back}}\), striving friction \(f\), boundary stiffness \(\sigma\), and the five identity-versus-passing marker scores.
 
 ## Files
 

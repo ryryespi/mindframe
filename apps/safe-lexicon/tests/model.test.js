@@ -171,6 +171,42 @@ test("Reset step 3 flags defending, apologizing, or predicting words", () => {
   assert.match(sorry.factNote, /plainer fact/i);
 });
 
+test("harsh identity claim is flagged and given a passing rewrite", () => {
+  const r = run("I'm a failure.");
+  assert.equal(r.sentences[0].kind, "identity-harsh");
+  assert.equal(r.sentences[0].flagged, true);
+  assert.match(r.sentences[0].rewrite, /failed at this today/i);
+});
+
+test("chosen healthy identity and faith statements are protected", () => {
+  const a = run("I'm someone who repairs.");
+  const b = run("I am loved by God.");
+  assert.equal(a.sentences[0].kind, "identity-chosen");
+  assert.equal(a.sentences[0].flagged, false);
+  assert.equal(b.sentences[0].kind, "identity-chosen");
+  assert.equal(b.sentences[0].flagged, false);
+  assert.equal(b.sentences[0].rewrite, null);
+});
+
+test("experience statement is honored, not argued", () => {
+  const r = run("I feel worthless.");
+  assert.equal(r.sentences[0].kind, "experience");
+  assert.equal(r.sentences[0].layer, "experience");
+  assert.match(r.sentences[0].note, /Honor|stand as experience/i);
+});
+
+test("perception claim is marked for a fact check", () => {
+  const r = run("Nobody ever listens to me.");
+  assert.equal(r.sentences[0].kind, "perception");
+  assert.match(r.sentences[0].rewrite, /feel heard/i);
+});
+
+test("passing statement with a time marker stays passing", () => {
+  const r = run("I messed up this morning.");
+  assert.equal(r.sentences[0].kind, "passing");
+  assert.ok(r.sentences[0].markers.time < 0.3);
+});
+
 test("Rest-State ceiling fallback sends overloaded navigation to Still Harbor", () => {
   const first = run("I am terrified, ashamed, furious, and hopeless. I can't stop replaying it over and over. Everything is ruined. I always fail. Everyone hates me. I hate myself. I can't breathe.");
   assert.equal(first.zone, 4);

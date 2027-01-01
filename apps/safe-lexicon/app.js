@@ -52,6 +52,9 @@
     setText("doorsHead", "doorsHead");
     setText("lensHead", "lensHead");
     setText("worldHint", "worldHint");
+    setText("layerHead", "layerHead");
+    setText("sentenceHead", "sentenceHead");
+    setText("checkHead", "checkHead");
     setText("footer", "footer");
     $("researchLink").textContent = Str.ui.researchLink;
   }
@@ -78,6 +81,10 @@
       "S_t=" + r.S.toFixed(2) + "  σ stage=" + r.stage,
       "reset f=" + (session.f != null ? session.f.toFixed(2) : "") + "  boundary sigma=" + (session.boundSigma != null ? session.boundSigma.toFixed(2) : "") + "  step=" + ((session.reset && session.reset.step) || 0) + "  loadAfter1=" + (session.reset && session.reset.loadAfter1 != null ? session.reset.loadAfter1 : "none")
     ];
+    (r.sentences || []).forEach(function (s, i) {
+      var m = s.markers;
+      lines.push("s" + (i + 1) + " " + s.kind + "  verb=" + m.verb + " time=" + m.time + " scope=" + m.scope + " source=" + m.source + " direction=" + m.direction + " identity=" + m.identity);
+    });
     $("math").textContent = lines.join("\n");
   }
 
@@ -138,6 +145,23 @@
         ul.appendChild(li);
       });
     }
+    $("layerRule").textContent = r.layerRule || "";
+    var sl = $("sentenceList");
+    sl.innerHTML = "";
+    (r.sentences || []).forEach(function (s) {
+      var li = document.createElement("li");
+      var line = "“" + s.text + "” — " + (Str.kinds[s.kind] || s.kind) + ". " + s.note;
+      if (s.rewrite) line += " A passing rewrite: " + s.rewrite;
+      li.textContent = line;
+      sl.appendChild(li);
+    });
+    var cl = $("checkList");
+    cl.innerHTML = "";
+    (r.checks || []).forEach(function (q) {
+      var li = document.createElement("li");
+      li.textContent = q;
+      cl.appendChild(li);
+    });
     $("copyStatus").textContent = "";
     showMath();
   }

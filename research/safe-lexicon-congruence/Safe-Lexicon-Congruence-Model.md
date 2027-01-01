@@ -397,6 +397,38 @@ Grounding, used as practice context rather than as a claim that this sequence ha
 - Step 2 is close to ACT urge surfing and defusion: notice the urge and do not have to act on it (Bowen & Marlatt, 2009; Masuda, Hayes, Sackett & Twohig, 2004).
 - Step 3 is close to assertive communication: a short, plain statement of what one can or will do, without defending, apologizing as collapse, or predicting the other person’s reaction (Speed, Goldstein & Goldfried, 2018).
 
+### Identity-defining language, passing language, and three layers
+
+Identity-defining language gets written into who you are. In this note that write is the quotient \(\sim\): a line that collapses a moment into a self. Passing language is the inner stream \(Y\): words that can move through without becoming a verdict.
+
+Five markers separate the two:
+
+| Marker | Identity-defining | Passing |
+|---|---|---|
+| Verb | “I am” plus a noun or trait (“I am stupid”) | a doing or feeling verb (“I messed up”, “I feel stupid”) |
+| Time | no time, or always / never / forever | a when: today, this morning, right now |
+| Scope | global: everything, everyone, nothing | specific: this task, that conversation |
+| Source | showed up on its own under stress | chosen on purpose from values |
+| Direction | prescribes who you must be | describes what happened |
+
+**Write rule.** A sentence may enter identity only if it is chosen, value-based, and something you would say about someone you love. Healthy chosen identity statements — “I’m someone who repairs”, “I am loved by God”, “I keep my word” — are protected, not flagged.
+
+**Self-check.** Did I choose this, or did it just show up? Is there a when in it? If not, add one. Is this about what I did, or what I am?
+
+**Rewrites.** “I’m a failure.” becomes “I failed at this today.” “Nobody ever listens to me.” becomes “I didn’t feel heard in that meeting.” “I’m broken.” becomes “I’m having the thought that I’m broken, and I’m tired right now.”
+
+Three layers sit beside the markers:
+
+- **World \(F\)**: facts that can be checked.
+- **Perception**: the mind’s model or guess of the world. It can be wrong. The congruence gap \(\Delta c_t\) is the local measure of that mismatch.
+- **Conscious experience**: what it is like. As a report, it is always true.
+
+“I feel worthless” is experience: honor it, never argue. “I am worthless” is a perception claim about the world: test it against facts. Identity statements are chosen. The rules are: honor experience statements, test perception statements, choose identity statements. False inner dialogue is often perception disguised as experience, then written into identity.
+
+The demo classifies each typed sentence on Update and shows the three questions on the same screen. Marker scores stay behind **Show the math**.
+
+Grounding, with an honest limit: ACT distinguishes fusion with a conceptualized self from defusion and self-as-context (Hayes, Strosahl & Wilson, 2012; Hayes et al., 2006). Vygotsky treats inner speech as internalized verbal thought, not as a finished identity (Vygotsky, 1986). McAdams and McLean describe narrative identity as an evolving life story, not a single harsh label (McAdams & McLean, 2013). Seth’s predictive-processing account treats perception as a best guess tied to the world, which can miss (Seth, 2021). None of this explains why conscious experience exists.
+
 ---
 
 ## 8. End-to-end update (demo contract)
@@ -443,6 +475,7 @@ The page is a practice sandbox. It is not a clinic, not a crisis service, and no
 | Bounded reversible vocabulary and stop ceiling | WDual formal foundations (Cost, Search, Trace; packet \(\Pi\); ceiling \(r\)) |
 | Scaffolding that fades | Instructional fading as a design analogy; not a tested curriculum |
 | Reset sequence: longer exhale, urge pause, plain fact | Balban et al. 2023; Bowen & Marlatt 2009; Masuda et al. 2004; Speed et al. 2018 — practice context, not a tested package |
+| Identity vs passing language; experience / perception / identity | Hayes et al. 2006; Hayes, Strosahl & Wilson 2012; Vygotsky 1986; McAdams & McLean 2013; Seth 2021 — practice map, not a theory of why experience exists |
 
 All numbers in the demo are **open design choices**.
 
@@ -463,6 +496,7 @@ Grounded sources drawn on:
 - Everett L. Worthington Jr., the REACH forgiveness model, kept separate from compliance with harm.
 - Ryan Rey Espinosa, MindFrame formal foundations (nine movers, master step, Rest State) and WDual formal foundations (asymmetric cost, rest-state search, bounded branching trace, grounding gap \(\Delta c\), human-authored ceiling \(r\), bidirectional packet).
 - Reset-sequence practice context: Balban et al. (2023) cyclic sighing; Bowen & Marlatt (2009) urge surfing; Masuda, Hayes, Sackett & Twohig (2004) cognitive defusion; Speed, Goldstein & Goldfried (2018) assertive communication.
+- Identity and layers: Hayes et al. (2006) and Hayes, Strosahl & Wilson (2012) on fusion, defusion, and self-as-context; Vygotsky (1986) on inner speech; McAdams & McLean (2013) on narrative identity; Seth (2021) on perception as predictive best guess.
 
 ---
 
@@ -481,6 +515,11 @@ Grounded sources drawn on:
 - Bowen, S., & Marlatt, A. (2009). Surfing the urge: Brief mindfulness-based intervention for college student smokers. *Psychology of Addictive Behaviors, 23*(4), 666–671. https://doi.org/10.1037/a0017127
 - Masuda, A., Hayes, S. C., Sackett, C. F., & Twohig, M. P. (2004). Cognitive defusion and self-relevant negative thoughts: Examining the impact of a ninety year old technique. *Behaviour Research and Therapy, 42*(4), 477–485. https://doi.org/10.1016/j.brat.2003.10.008
 - Speed, B. C., Goldstein, B. L., & Goldfried, M. R. (2018). Assertiveness training: A forgotten evidence-based treatment. *Clinical Psychology: Science and Practice, 25*(1), e12216. https://doi.org/10.1111/cpsp.12216
+- Hayes, S. C., Luoma, J. B., Bond, F. W., Masuda, A., & Lillis, J. (2006). Acceptance and commitment therapy: Model, processes and outcomes. *Behaviour Research and Therapy, 44*(1), 1–25. https://doi.org/10.1016/j.brat.2005.06.006
+- Hayes, S. C., Strosahl, K. D., & Wilson, K. G. (2012). *Acceptance and commitment therapy: The process and practice of mindful change* (2nd ed.). Guilford Press.
+- McAdams, D. P., & McLean, K. C. (2013). Narrative identity. *Current Directions in Psychological Science, 22*(3), 233–238. https://doi.org/10.1177/0963721413475622
+- Seth, A. (2021). *Being you: A new science of consciousness.* Dutton.
+- Vygotsky, L. S. (1986). *Thought and language* (A. Kozulin, Ed.). MIT Press.
 - Worthington, E. L., Jr. (2006). *Forgiveness and reconciliation: Theory and application.* Routledge.
 - Grok Bot (2026). AI assistant credited for drafting, code, and research help on this note.
 

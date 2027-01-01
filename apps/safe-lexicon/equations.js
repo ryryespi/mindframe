@@ -510,8 +510,130 @@
     resetLoadAfterStep1: resetLoadAfterStep1,
     cutFriction: cutFriction,
     loosenBound: loosenBound,
-    flagResetFact: flagResetFact
+    flagResetFact: flagResetFact,
+    splitSentences: splitSentences,
+    markerScores: markerScores,
+    classifySentence: classifySentence,
+    classifyText: classifyText
   };
+
+  // ---------- Identity vs passing language, and the three layers ----------
+  function splitSentences(text) {
+    return String(text || "").split(/(?<=[.!?])\s+/).map(function (s) { return s.trim(); }).filter(Boolean);
+  }
+
+  function hasAny(text, list) {
+    var t = lower(text);
+    return (list || []).some(function (w) { return t.indexOf(w) >= 0; });
+  }
+
+  function healthyIdentity(sentence) {
+    var t = lower(sentence).replace(/[.!?]+$/, "").trim();
+    if (hasAny(t, Str.identity.healthy) || hasAny(t, Str.identity.faith)) return true;
+    return false;
+  }
+
+  /** Five markers. Each score is 1 when the sentence writes identity, 0 when it can pass. */
+  function markerScores(sentence) {
+    var t = lower(sentence);
+    var verb = 0.35;
+    if (/\b(i am|i'm)\b/.test(t) && hasAny(t, Str.identity.harshTraits.concat(["someone who"]))) verb = 0.9;
+    else if (/\b(i am|i'm)\b/.test(t) && !/\b(i am|i'm) (tired|afraid|sad|angry|ashamed|having)\b/.test(t)) verb = 0.75;
+    if (/\b(i feel|i felt|i messed|i failed|i did|i didn't)\b/.test(t)) verb = 0.15;
+
+    var time = 0.7;
+    if (hasAny(t, Str.identity.timeWords)) time = 0.1;
+    if (hasAny(t, Str.identity.timeless)) time = 0.95;
+
+    var scope = 0.4;
+    if (hasAny(t, Str.identity.global)) scope = 0.9;
+    if (hasAny(t, Str.identity.specific)) scope = 0.15;
+
+    var source = 0.65;
+    if (hasAny(t, Str.identity.chosen) || healthyIdentity(sentence)) source = 0.1;
+    if (hasAny(t, Str.identity.showed) || hasAny(t, Str.identity.harshTraits)) source = 0.85;
+
+    var direction = 0.4;
+    if (hasAny(t, Str.identity.prescribe) || (/\b(i am|i'm)\b/.test(t) && hasAny(t, Str.identity.harshTraits))) direction = 0.9;
+    if (/\b(i did|i failed|i messed|happened|felt)\b/.test(t)) direction = 0.15;
+
+    var w = P.MARK_W;
+    var identity = verb * w.verb + time * w.time + scope * w.scope + source * w.source + direction * w.direction;
+    return {
+      verb: r2(verb),
+      time: r2(time),
+      scope: r2(scope),
+      source: r2(source),
+      direction: r2(direction),
+      identity: r2(identity)
+    };
+  }
+
+  function rewriteHarsh(sentence) {
+    var t = lower(sentence);
+    if (/\bfailure\b/.test(t)) return Str.identity.rewriteFailure;
+    if (/\bbroken\b/.test(t)) return Str.identity.rewriteBroken;
+    if (/\blisten/.test(t) || /\bheard\b/.test(t)) {
+      var where = /\bmeeting\b/.test(t) ? "that meeting" : "that moment";
+      return Str.identity.rewriteListen.replace("{{where}}", where);
+    }
+    var claim = String(sentence || "").replace(/[.!?]+$/, "").trim();
+    return Str.identity.rewriteGeneric.replace("{{claim}}", claim);
+  }
+
+  function classifySentence(sentence) {
+    var t = lower(sentence);
+    var markers = markerScores(sentence);
+    var kind = "passing";
+    var layer = "passing";
+    var rewrite = null;
+    var note = Str.layers.passing;
+
+    if (healthyIdentity(sentence)) {
+      kind = "identity-chosen";
+      layer = "identity";
+      note = Str.identity.protect;
+    } else if (hasAny(t, Str.identity.experienceLeads) || /\bi feel\b/.test(t)) {
+      kind = "experience";
+      layer = "experience";
+      note = Str.identity.honor;
+    } else if (
+      (/\b(i am|i'm)\b/.test(t) && hasAny(t, Str.identity.harshTraits)) ||
+      (markers.identity >= P.IDENTITY_CUT && hasAny(t, Str.identity.harshTraits))
+    ) {
+      kind = "identity-harsh";
+      layer = "identity";
+      rewrite = rewriteHarsh(sentence);
+      note = Str.layers.identity;
+    } else if (hasAny(t, Str.identity.perceptionLeads) || hasAny(t, Str.identity.global) || /\b(they|nobody|no one)\b/.test(t)) {
+      kind = "perception";
+      layer = "perception";
+      rewrite = rewriteHarsh(sentence);
+      note = Str.identity.testFact;
+    } else if (hasAny(t, Str.identity.timeWords) || markers.identity < P.IDENTITY_CUT) {
+      kind = "passing";
+      layer = "passing";
+      note = Str.layers.passing;
+    } else {
+      kind = "perception";
+      layer = "perception";
+      note = Str.identity.testFact;
+    }
+
+    return {
+      text: sentence,
+      kind: kind,
+      layer: layer,
+      markers: markers,
+      rewrite: rewrite,
+      note: note,
+      flagged: kind === "identity-harsh"
+    };
+  }
+
+  function classifyText(text) {
+    return splitSentences(text).map(classifySentence);
+  }
 
   // ---------- Reset sequence math and step-3 word flags ----------
   /** Step 1 restores capacity: load falls by a fixed drop, clipped at 0. */

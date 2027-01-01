@@ -317,6 +317,9 @@
     result.f = next.f;
     result.boundSigma = next.boundSigma;
     result.resetSuggest = zone >= 4 || S >= P.R_CEILING;
+    result.sentences = EQ.classifyText(text);
+    result.layerRule = Str.layers.rule;
+    result.checks = Str.checks.slice();
 
     return result;
   }
