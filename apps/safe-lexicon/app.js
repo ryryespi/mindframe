@@ -76,7 +76,7 @@
       "cost ceiling r=" + P.R_CEILING + "  word-cost checks use L_t + c(w|e,T_u) < r",
       "anchor F: unsafe=" + r.F.unsafe + "  harm=" + r.F.harm.toFixed(2) + "  need=" + r.F.need.toFixed(2),
       "act: " + r.act.mover + "  a(e)=" + r.a,
-      "world=" + r.world + "  coords=" + ((r.move && r.move.coords) || []).join(","),
+      "world=" + r.world + "  healStage=" + (r.healStage || 1) + "  narrative=" + ((r.narrative && r.narrative.id) || "none") + "  coords=" + ((r.move && r.move.coords) || []).join(","),
       "move: " + (r.move ? (r.move.from + " -> " + r.move.to + "  d_fwd=" + r.move.d_fwd + "  d_back=" + r.move.d_back + "  paid=" + r.paid) : "none"),
       "S_t=" + r.S.toFixed(2) + "  σ stage=" + r.stage,
       "reset f=" + (session.f != null ? session.f.toFixed(2) : "") + "  boundary sigma=" + (session.boundSigma != null ? session.boundSigma.toFixed(2) : "") + "  step=" + ((session.reset && session.reset.step) || 0) + "  loadAfter1=" + (session.reset && session.reset.loadAfter1 != null ? session.reset.loadAfter1 : "none")
@@ -109,6 +109,7 @@
     $("practice").hidden = false;
     $("worldName").textContent = r.worldName + " · " + r.worldRole;
     $("worldMove").textContent = r.moveLine;
+    $("narrativeLine").textContent = r.narrativeLine || "";
     $("worldAtmosphere").textContent = r.atmosphere;
     $("worldLens").textContent = r.lens;
     $("worldTrail").textContent = r.trailText;

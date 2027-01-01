@@ -32,7 +32,10 @@
       lastMove: null,
       f: P.RESET_F_START,
       boundSigma: P.RESET_SIGMA_START,
-      reset: idleReset()
+      reset: idleReset(),
+      healStage: 1,
+      healActive: false,
+      lastAbsDelta: null
     };
   }
 
@@ -320,8 +323,85 @@
     result.sentences = EQ.classifyText(text);
     result.layerRule = Str.layers.rule;
     result.checks = Str.checks.slice();
+    applyNarrative(result, session, text);
+    next.world = result.world;
+    next.trail = result.trail;
+    next.healStage = result.healStage;
+    next.healActive = !!result.healing;
+    next.lastAbsDelta = Math.abs(result.delta);
+    result.session = next;
 
     return result;
+  }
+
+  // Fake-narrative routing and healing-world stages. Rest and the unsafe guard win first.
+  function applyNarrative(result, session, text) {
+    var narrative = EQ.detectNarrative(text, result.sentences);
+    var unsafe = result.guard.mode === "reposition" || result.guard.badEnv;
+    result.narrative = null;
+    result.narrativeLine = "";
+    result.healStage = session.healStage || 1;
+    result.healing = !!session.healActive;
+
+    if (narrative && narrative.id === "mistrust" && unsafe) {
+      result.narrativeLine = Str.narrativeLines.accurate;
+    } else if (narrative && (result.sentences || []).some(function (s) { return s.kind === "experience"; }) && !(result.sentences || []).some(function (s) { return s.kind !== "experience"; })) {
+      result.narrativeLine = Str.narrativeLines.honor;
+    } else if (narrative && result.zone < 4 && result.S < P.R_CEILING && result.guard.mode !== "reposition") {
+      result.narrative = narrative;
+      result.healing = true;
+      result.narrativeLine = fill(Str.narrativeLines.noticed, {
+        name: narrative.name,
+        merged: narrative.merged,
+        restore: narrative.restore
+      });
+      // Re-route into the healing world unless rest already claimed the turn.
+      var move = EQ.navigateWorld({
+        from: session.world || P.START_WORLD,
+        hits: [],
+        clickWord: null,
+        zone: result.zone,
+        S: result.S,
+        guardMode: result.guard.mode,
+        stage: result.stage,
+        clear: false,
+        healWorld: narrative.world
+      });
+      var trail = (session.trail || [P.START_WORLD]).slice();
+      if (move.to !== trail[trail.length - 1]) trail.push(move.to);
+      result.move = move;
+      result.world = move.to;
+      result.trail = trail;
+      result.paid = EQ.r2((session.paid || 0) + move.d_fwd);
+    }
+
+    var restored = (result.sentences || []).some(function (s) {
+      return s.kind === "passing" || s.kind === "identity-chosen";
+    });
+    var deltaFell = session.lastAbsDelta != null && Math.abs(result.delta) + P.HEAL_DELTA_DROP <= session.lastAbsDelta;
+    var healingHere = !!(Str.worlds[result.world] && Str.worlds[result.world].stages);
+    if (result.healing && healingHere && (restored || deltaFell) && session.world === result.world) {
+      result.healStage = Math.min(P.HEAL_STAGES, (session.healStage || 1) + 1);
+    } else if (result.narrative) {
+      result.healStage = session.world === result.world ? (session.healStage || 1) : 1;
+    } else if (result.healing && session.world === result.world) {
+      result.healStage = session.healStage || 1;
+    } else if (!result.narrative) {
+      result.healing = false;
+    }
+
+    var view = worldView(result);
+    result.worldName = view.worldName;
+    result.worldRole = view.role;
+    result.atmosphere = view.atmosphere;
+    result.lens = view.lens;
+    result.trailText = view.trailText;
+    result.moveLine = view.moveLine;
+    result.portals = view.portals;
+    if (result.healing) {
+      var stageBit = fill(Str.narrativeLines.stage, { n: String(result.healStage), max: String(P.HEAL_STAGES) });
+      result.narrativeLine = result.narrativeLine ? result.narrativeLine + " " + stageBit : stageBit;
+    }
   }
 
   function trailText(trail) {
@@ -334,13 +414,17 @@
     var intentBit = result.door && result.door.I.text
       ? fill(Str.templates.intentBit, { intent: result.door.I.text })
       : "";
-    var atmosphere = fill(meta.atmosphere, { feelingBit: feelingBit, intentBit: intentBit }).replace(/\s+/g, " ").trim();
+    var stage = result.healStage || 1;
+    var stageLine = result.healing && meta.stages && meta.stages[stage - 1] ? meta.stages[stage - 1] + " " : "";
+    var atmosphere = (stageLine + fill(meta.atmosphere, { feelingBit: feelingBit, intentBit: intentBit })).replace(/\s+/g, " ").trim();
     var move = result.move || {};
     var moveLine;
     if (move.redirected && move.reason === "rest") moveLine = Str.templates.redirectedRest;
     else if (move.redirected && move.reason === "road") moveLine = Str.templates.redirectedRoad;
     else if (move.redirected && move.reason === "sky") moveLine = Str.templates.redirectedSky;
-    else if (move.word && move.from !== move.to) {
+    else if (move.reason === "heal" && move.from !== move.to) {
+      moveLine = fill(Str.templates.movedHeal, { to: meta.name });
+    } else if (move.word && move.from !== move.to) {
       moveLine = fill(Str.templates.movedBy, {
         word: move.word,
         from: Str.worlds[move.from].name,
@@ -355,6 +439,12 @@
         portals.push({ word: door, world: n.world, name: n.name, d_fwd: n.d_fwd, d_back: n.d_back });
       });
     });
+    if (result.healing && (result.healStage || 1) >= P.HEAL_STAGES && meta.next && Str.worlds[meta.next]) {
+      var nxt = Str.worlds[meta.next];
+      (nxt.doors || []).slice(0, 2).forEach(function (door) {
+        portals.push({ word: door, world: meta.next, name: nxt.name, d_fwd: 1, d_back: 2 });
+      });
+    }
     return {
       world: result.world,
       worldName: meta.name,
@@ -370,6 +460,11 @@
 
   function applyWorld(result, session, opts) {
     var hits = EQ.detectDoorways(opts.text || "");
+    // While a healing world is open, a time word such as "today" is a when,
+    // not a doorway out of the restored distinction.
+    if (!opts.clickWord && session.healActive) {
+      hits = hits.filter(function (h) { return Str.identity.timeWords.indexOf(h.word) < 0; });
+    }
     var move = EQ.navigateWorld({
       from: session.world || P.START_WORLD,
       hits: hits,
@@ -413,6 +508,17 @@
     next.f = session.f;
     next.boundSigma = session.boundSigma;
     next.reset = session.reset || idleReset();
+    next.healStage = result.healStage || session.healStage || 1;
+    next.healActive = !!result.healing && result.world === last.world;
+    result.healing = next.healActive;
+    var view = worldView(result);
+    result.worldName = view.worldName;
+    result.worldRole = view.role;
+    result.atmosphere = view.atmosphere;
+    result.lens = view.lens;
+    result.trailText = view.trailText;
+    result.moveLine = view.moveLine;
+    result.portals = view.portals;
     result.session = next;
     result.f = next.f;
     result.boundSigma = next.boundSigma;

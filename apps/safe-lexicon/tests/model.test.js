@@ -207,6 +207,54 @@ test("passing statement with a time marker stays passing", () => {
   assert.ok(r.sentences[0].markers.time < 0.3);
 });
 
+const narrativeCases = [
+  ["Something is wrong with me.", "defectiveness", "repairWorkshop"],
+  ["Everyone leaves.", "abandonment", "bridgeGarden"],
+  ["People will hurt me.", "mistrust", "openRoad"],
+  ["I always fail.", "failure", "practiceField"],
+  ["I'm only worth what I achieve.", "standards", "stillHarbor"],
+  ["My needs don't matter.", "subjugation", "openRoad"],
+  ["Nothing I do changes anything.", "helpless", "clearGround"]
+];
+
+for (const [text, id, world] of narrativeCases) {
+  test("narrative " + id + " routes to " + world, () => {
+    const r = run(text);
+    assert.equal(r.narrative && r.narrative.id, id);
+    assert.equal(r.world, world);
+    assert.match(r.narrativeLine, /merged|distinction/i);
+  });
+}
+
+test("mistrust with an unsafe outer situation is treated as accurate, not fake", () => {
+  const r = run("People will hurt me. He yelled at me and I am not safe.", { unsafe: true });
+  assert.equal(r.guard.mode, "reposition");
+  assert.equal(r.world, "openRoad");
+  assert.equal(r.narrative, null);
+  assert.match(r.narrativeLine, /accurate, not as a fake/i);
+});
+
+test("healing world stage evolves across turns when the distinction is restored", () => {
+  let session = Gov.createSession();
+  let last = Gov.update(session, { text: "I always fail.", unsafe: false, triggers: "" });
+  assert.equal(last.world, "practiceField");
+  assert.equal(last.healStage, 1);
+  session = last.session;
+  last = Gov.update(session, { text: "I failed at this today.", unsafe: false, triggers: "" });
+  assert.ok(last.healStage >= 2, "stage should rise after a passing rewrite, got " + last.healStage);
+  session = last.session;
+  last = Gov.update(session, { text: "I keep my word.", unsafe: false, triggers: "" });
+  assert.ok(last.healStage >= 2);
+  assert.match(last.atmosphere, /Practice Field|path opens|Light comes/i);
+});
+
+test("healthy chosen identity and faith statements are not flagged as fake narratives", () => {
+  const a = run("I'm someone who repairs.");
+  const b = run("I am loved by God.");
+  assert.equal(a.narrative, null);
+  assert.equal(b.narrative, null);
+});
+
 test("Rest-State ceiling fallback sends overloaded navigation to Still Harbor", () => {
   const first = run("I am terrified, ashamed, furious, and hopeless. I can't stop replaying it over and over. Everything is ruined. I always fail. Everyone hates me. I hate myself. I can't breathe.");
   assert.equal(first.zone, 4);

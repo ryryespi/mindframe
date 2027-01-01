@@ -429,6 +429,26 @@ The demo classifies each typed sentence on Update and shows the three questions 
 
 Grounding, with an honest limit: ACT distinguishes fusion with a conceptualized self from defusion and self-as-context (Hayes, Strosahl & Wilson, 2012; Hayes et al., 2006). Vygotsky treats inner speech as internalized verbal thought, not as a finished identity (Vygotsky, 1986). McAdams and McLean describe narrative identity as an evolving life story, not a single harsh label (McAdams & McLean, 2013). Seth’s predictive-processing account treats perception as a best guess tied to the world, which can miss (Seth, 2021). None of this explains why conscious experience exists.
 
+### Fake Narratives and Evolving Healing Worlds
+
+A **fake narrative** is a false identity write into \(\sim\): a non-injective merge of states that should stay distinct. One mistake is written as a whole self. One loss is written as every future bond. The demo notices seven such merges and routes each to a healing world. This is a practice map, not a diagnosis.
+
+| Narrative | Merge | Healing world |
+|---|---|---|
+| Defectiveness: “Something is wrong with me” | a mistake with who you are | Repair Workshop |
+| Abandonment: “Everyone leaves” | one past loss with all future relationships | Bridge Garden |
+| Mistrust: “People will hurt me” | harmful people with all people | Open Road |
+| Failure: “I always fail” | attempts with a final verdict | Practice Field |
+| Unrelenting standards: “I’m only worth what I achieve” | worth with output | Still Harbor |
+| Subjugation: “My needs don’t matter” | others’ needs with erasing your own | Open Road |
+| Learned helplessness: “Nothing I do changes anything” | past powerlessness with present choice | Clear Ground |
+
+The anti-numbing guard runs first. If the outer situation is marked unsafe, a mistrust line is treated as accurate, not fake. Rest ceiling \(r\) still sends overload to Still Harbor. Experience statements are honored.
+
+**World-evolution rule.** Each healing world has three stages. The atmosphere changes as the restored distinction is shown across turns: \(\lvert \Delta c_t \rvert\) falls, or the person’s rewrite passes the passing-language or chosen-identity check. A fully evolved world connects onward. All routes may lead to Direct Sky.
+
+Grounding: Young, Klosko, and Weishaar (2003) describe early maladaptive schemas, including defectiveness, abandonment, mistrust, failure, unrelenting standards, and subjugation. Maier and Seligman (2016) revisit learned helplessness and argue that passivity under prolonged aversive events is a default response, while control is what gets learned. The demo uses those names as language patterns only.
+
 ---
 
 ## 8. End-to-end update (demo contract)
@@ -441,9 +461,10 @@ One press of **Update** runs:
 4. Build \(F\) from clean intent, harm cues, and the unsafe checkbox.
 5. Compute \(d_{\text{inner}}\), \(d_{\text{outer}}\), \(\Delta c_t\), \(R_t\), \(L_t\), \(S_t\).
 6. Route the zone; apply the Bad-Environment Guard.
-7. Filter reply wording through \(V_{\text{allowed}}\) and the cost ceiling.
-8. Update scaffolding \(\sigma_k\); compose plain warm sentences from the actual results.
-9. Show math only if **Show the math** is on.
+7. Notice a fake narrative, unless rest or an unsafe outer mark already claimed the turn; route to the healing world and update its stage.
+8. Filter reply wording through \(V_{\text{allowed}}\) and the cost ceiling.
+9. Update scaffolding \(\sigma_k\); compose plain warm sentences from the actual results.
+10. Show math only if **Show the math** is on.
 
 Output never updates while typing. Session state (movers, scaffolding, turn count) stays in the page until **Reset**.
 
@@ -476,6 +497,7 @@ The page is a practice sandbox. It is not a clinic, not a crisis service, and no
 | Scaffolding that fades | Instructional fading as a design analogy; not a tested curriculum |
 | Reset sequence: longer exhale, urge pause, plain fact | Balban et al. 2023; Bowen & Marlatt 2009; Masuda et al. 2004; Speed et al. 2018 — practice context, not a tested package |
 | Identity vs passing language; experience / perception / identity | Hayes et al. 2006; Hayes, Strosahl & Wilson 2012; Vygotsky 1986; McAdams & McLean 2013; Seth 2021 — practice map, not a theory of why experience exists |
+| Fake narratives as non-injective identity merges | Young, Klosko & Weishaar 2003; Maier & Seligman 2016 — language map, not a clinical assessment |
 
 All numbers in the demo are **open design choices**.
 
@@ -497,6 +519,7 @@ Grounded sources drawn on:
 - Ryan Rey Espinosa, MindFrame formal foundations (nine movers, master step, Rest State) and WDual formal foundations (asymmetric cost, rest-state search, bounded branching trace, grounding gap \(\Delta c\), human-authored ceiling \(r\), bidirectional packet).
 - Reset-sequence practice context: Balban et al. (2023) cyclic sighing; Bowen & Marlatt (2009) urge surfing; Masuda, Hayes, Sackett & Twohig (2004) cognitive defusion; Speed, Goldstein & Goldfried (2018) assertive communication.
 - Identity and layers: Hayes et al. (2006) and Hayes, Strosahl & Wilson (2012) on fusion, defusion, and self-as-context; Vygotsky (1986) on inner speech; McAdams & McLean (2013) on narrative identity; Seth (2021) on perception as predictive best guess.
+- Fake narratives: Young, Klosko & Weishaar (2003) schema themes; Maier & Seligman (2016) learned helplessness at fifty.
 
 ---
 
@@ -520,7 +543,9 @@ Grounded sources drawn on:
 - McAdams, D. P., & McLean, K. C. (2013). Narrative identity. *Current Directions in Psychological Science, 22*(3), 233–238. https://doi.org/10.1177/0963721413475622
 - Seth, A. (2021). *Being you: A new science of consciousness.* Dutton.
 - Vygotsky, L. S. (1986). *Thought and language* (A. Kozulin, Ed.). MIT Press.
+- Maier, S. F., & Seligman, M. E. P. (2016). Learned helplessness at fifty: Insights from neuroscience. *Psychological Review, 123*(4), 349–367. https://doi.org/10.1037/rev0000033
 - Worthington, E. L., Jr. (2006). *Forgiveness and reconciliation: Theory and application.* Routledge.
+- Young, J. E., Klosko, J. S., & Weishaar, M. E. (2003). *Schema therapy: A practitioner’s guide.* Guilford Press.
 - Grok Bot (2026). AI assistant credited for drafting, code, and research help on this note.
 
 MindFrame mover sources used as background for the nine-state inner space are the same verified table given in the repository README (Barlow, Allen & Choate, 2004; Beck et al., 1985; Kim, Thibodeau & Jorgensen, 2011; Zaccaro et al., 2018; Holt-Lunstad, Smith & Layton, 2010; Snyder, 2002; Aldao, Nolen-Hoeksema & Schweizer, 2010; Nolen-Hoeksema, Wisco & Lyubomirsky, 2008; Bond et al., 2011; Gillanders et al., 2014).

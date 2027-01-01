@@ -57,7 +57,74 @@
       resetIdle: "Reset walks through three steps, one at a time. Nothing moves on until you press a button.",
       layerHead: "Experience, perception, and identity",
       checkHead: "Three questions",
-      sentenceHead: "What each sentence is doing"
+      sentenceHead: "What each sentence is doing",
+      narrativeHead: "Narrative noticed"
+    },
+
+    narratives: [
+      {
+        id: "defectiveness",
+        name: "Defectiveness",
+        phrases: ["something is wrong with me", "i am defective", "i'm defective", "i am broken", "i'm broken"],
+        world: "repairWorkshop",
+        merged: "a mistake with who you are",
+        restore: "a mistake can be repaired without becoming your name"
+      },
+      {
+        id: "abandonment",
+        name: "Abandonment",
+        phrases: ["everyone leaves", "everybody leaves", "people always leave", "i will be abandoned"],
+        world: "bridgeGarden",
+        merged: "one past loss with all future relationships",
+        restore: "one leaving is not every future bond"
+      },
+      {
+        id: "mistrust",
+        name: "Mistrust",
+        phrases: ["people will hurt me", "everyone will hurt me", "nobody is safe", "people always hurt me"],
+        world: "openRoad",
+        merged: "harmful people with all people",
+        restore: "a boundary can tell safe from unsafe"
+      },
+      {
+        id: "failure",
+        name: "Failure",
+        phrases: ["i always fail", "i never succeed", "i am a failure", "i'm a failure"],
+        world: "practiceField",
+        merged: "attempts with a final verdict",
+        restore: "trying can count as learning"
+      },
+      {
+        id: "standards",
+        name: "Unrelenting standards",
+        phrases: ["i'm only worth what i achieve", "i am only worth what i achieve", "only worth what i achieve", "i must achieve to matter"],
+        world: "stillHarbor",
+        merged: "worth with output",
+        restore: "worth can be given, not only earned"
+      },
+      {
+        id: "subjugation",
+        name: "Subjugation",
+        phrases: ["my needs don't matter", "my needs do not matter", "my needs never matter"],
+        world: "openRoad",
+        merged: "others' needs with erasing your own",
+        restore: "your needs can be said without collapsing"
+      },
+      {
+        id: "helpless",
+        name: "Learned helplessness",
+        phrases: ["nothing i do changes anything", "nothing i do matters", "nothing changes anything"],
+        world: "clearGround",
+        merged: "past powerlessness with present choice",
+        restore: "one small doable step is still a choice"
+      }
+    ],
+
+    narrativeLines: {
+      noticed: "A narrative was noticed: {{name}}. It merged {{merged}}. The distinction to restore: {{restore}}.",
+      accurate: "The outer situation is marked unsafe, so this reading is treated as accurate, not as a fake narrative.",
+      honor: "The feeling report is honored. The narrative check does not argue with experience.",
+      stage: "Healing stage {{n}} of {{max}}."
     },
 
     layers: {
@@ -142,7 +209,13 @@
         role: "Anchor world",
         atmosphere: "You are on Clear Ground. Observable facts and the present moment can hold the next sentence. {{feelingBit}} {{intentBit}}",
         lens: "here, now, fact, clear, today",
-        doors: ["here", "now", "fact", "clear", "today"]
+        doors: ["here", "now", "fact", "clear", "today"],
+        stages: [
+          "Clear Ground is quiet, but the next step still feels far.",
+          "The ground firms. One small doable step is visible.",
+          "The path opens. A present choice can lead toward Direct Sky."
+        ],
+        next: "directSky"
       },
       mirrorRoom: {
         name: "Mirror Room",
@@ -156,21 +229,39 @@
         role: "Social-norms and forgiveness world",
         atmosphere: "You are in Bridge Garden. Grace, repair, and shared humanity can be chosen freely. Forgiveness is never the same as staying with harm. {{feelingBit}} {{intentBit}}",
         lens: "forgive, release, repair, honest, fair, human",
-        doors: ["forgive", "release", "repair", "honest", "fair", "human"]
+        doors: ["forgive", "release", "repair", "honest", "fair", "human"],
+        stages: [
+          "Bridge Garden is misty. One leaving still looks like every future.",
+          "The mist thins. One loss and the next relationship can be told apart.",
+          "The path opens. Repair can be chosen, and Direct Sky is ahead."
+        ],
+        next: "directSky"
       },
       openRoad: {
         name: "Open Road",
         role: "Reposition and boundary world",
         atmosphere: "You are on Open Road. A boundary, a next step, or a request for help can be named plainly. {{feelingBit}} {{intentBit}}",
         lens: "boundary, protect, move, choose, one step, ask",
-        doors: ["boundary", "protect", "move", "choose", "one step", "ask"]
+        doors: ["boundary", "protect", "move", "choose", "one step", "ask"],
+        stages: [
+          "Open Road is narrow. Harm and everyone else still blur together.",
+          "The road widens. A boundary can tell safe from unsafe.",
+          "The path opens. Needs can be said, and Direct Sky is ahead."
+        ],
+        next: "directSky"
       },
       stillHarbor: {
         name: "Still Harbor",
         role: "Rest and void-state world",
         atmosphere: "You are in Still Harbor. The load can pause here. Breathe, wait, and come back when there is enough room. {{feelingBit}} {{intentBit}}",
         lens: "breathe, pause, rest, stop, wait, enough",
-        doors: ["breathe", "pause", "rest", "stop", "wait", "enough"]
+        doors: ["breathe", "pause", "rest", "stop", "wait", "enough"],
+        stages: [
+          "Still Harbor is dim. Worth still feels tied to output.",
+          "The water stills. Rest is allowed without a score.",
+          "The path opens. Worth can be given, and Direct Sky is ahead."
+        ],
+        next: "directSky"
       },
       directSky: {
         name: "Direct Sky",
@@ -178,6 +269,32 @@
         atmosphere: "You are under Direct Sky. Technique can rest. Mean what you say, and say what you mean. {{feelingBit}} {{intentBit}}",
         lens: "direct, plain, steady, mean, true",
         doors: ["direct", "plain", "steady", "mean", "true"]
+      },
+      repairWorkshop: {
+        name: "Repair Workshop",
+        role: "Healing world",
+        atmosphere: "You are in the Repair Workshop. A mistake can be mended. {{feelingBit}} {{intentBit}}",
+        lens: "mend, mistake, workshop, fix",
+        doors: ["mend", "mistake", "workshop", "fix"],
+        stages: [
+          "Fog sits on the Repair Workshop. A mistake still looks like a verdict.",
+          "The fog lifts. A mistake and a person can stand apart.",
+          "The path opens. Repair is ordinary work, and Direct Sky is ahead."
+        ],
+        next: "practiceField"
+      },
+      practiceField: {
+        name: "Practice Field",
+        role: "Healing world",
+        atmosphere: "You are on the Practice Field. Trying counts as learning. {{feelingBit}} {{intentBit}}",
+        lens: "try, practice, attempt, field",
+        doors: ["try", "practice", "attempt", "field"],
+        stages: [
+          "The field is dim. One miss still sounds like a final score.",
+          "Light comes up. An attempt is not the whole story.",
+          "The path opens toward Direct Sky. Practice can stay practice."
+        ],
+        next: "directSky"
       }
     },
 
@@ -313,6 +430,7 @@
       feelingBit: "The feeling channel still sounds {{feeling}}.",
       intentBit: "The clean intent remains: {{intent}}",
       movedBy: "The doorway word “{{word}}” moved you from {{from}} to {{to}}.",
+      movedHeal: "The noticed narrative opened {{to}}, so a distinction can be restored.",
       stayed: "You remain in {{world}}.",
       redirectedRest: "The load is at the rest ceiling, so the path turns gently into Still Harbor.",
       redirectedRoad: "The outer situation is marked unsafe or unfair, so the path turns gently onto Open Road. Forgiveness can wait.",

@@ -78,7 +78,7 @@
 
     // ----- Word-driven worlds (WDual-style asymmetric graph) -----
     START_WORLD: "clearGround",
-    WORLD_ORDER: ["clearGround", "mirrorRoom", "bridgeGarden", "openRoad", "stillHarbor", "directSky"],
+    WORLD_ORDER: ["clearGround", "mirrorRoom", "bridgeGarden", "openRoad", "stillHarbor", "directSky", "repairWorkshop", "practiceField"],
     // Coordinates: [anchor, loop, agency] in [0, 1], design choices only.
     WORLD_COORDS: {
       clearGround: [0.85, 0.10, 0.45],
@@ -86,7 +86,9 @@
       bridgeGarden: [0.50, 0.30, 0.55],
       openRoad: [0.55, 0.25, 0.85],
       stillHarbor: [0.70, 0.15, 0.20],
-      directSky: [0.75, 0.10, 0.70]
+      directSky: [0.75, 0.10, 0.70],
+      repairWorkshop: [0.60, 0.35, 0.55],
+      practiceField: [0.50, 0.30, 0.75]
     },
     // Neighbor edges with asymmetric forward/return costs.
     WORLD_EDGES: [
@@ -104,8 +106,19 @@
       { from: "stillHarbor", to: "clearGround", d_fwd: 2, d_back: 1 },
       { from: "stillHarbor", to: "directSky", d_fwd: 2, d_back: 1 },
       { from: "directSky", to: "clearGround", d_fwd: 1, d_back: 2 },
-      { from: "directSky", to: "stillHarbor", d_fwd: 1, d_back: 2 }
+      { from: "directSky", to: "stillHarbor", d_fwd: 1, d_back: 2 },
+      { from: "clearGround", to: "repairWorkshop", d_fwd: 1, d_back: 2 },
+      { from: "repairWorkshop", to: "practiceField", d_fwd: 1, d_back: 2 },
+      { from: "practiceField", to: "directSky", d_fwd: 2, d_back: 1 },
+      { from: "repairWorkshop", to: "stillHarbor", d_fwd: 1, d_back: 2 },
+      { from: "practiceField", to: "clearGround", d_fwd: 1, d_back: 1 },
+      { from: "bridgeGarden", to: "directSky", d_fwd: 2, d_back: 1 },
+      { from: "openRoad", to: "directSky", d_fwd: 2, d_back: 1 }
     ],
+
+    // ----- Healing-world evolution: stage rises when the distinction is restored -----
+    HEAL_STAGES: 3,
+    HEAL_DELTA_DROP: 0.02,
 
     // ----- Reset sequence: pause, word flags, f and boundary-stiffness effects -----
     RESET_PAUSE_SEC: 5,

@@ -432,12 +432,18 @@
     if (!wanted) {
       if (ctx.zone >= 4 || ctx.S >= P.R_CEILING) wanted = "stillHarbor";
       else if (ctx.guardMode === "reposition") wanted = "openRoad";
+      else if (ctx.healWorld) wanted = ctx.healWorld;
       else if (ctx.zone === 3) wanted = "mirrorRoom";
       else if (ctx.stage >= 4 && ctx.clear) wanted = "directSky";
       else wanted = from;
-      reason = wanted === from ? "stay" : "governor";
+      reason = wanted === from ? "stay" : (ctx.healWorld && wanted === ctx.healWorld ? "heal" : "governor");
     } else {
       reason = ctx.clickWord ? "click" : "typed";
+    }
+    // Narrative routing yields to rest and to the bad-environment guard.
+    if (!ctx.clickWord && ctx.healWorld && !(ctx.zone >= 4 || ctx.S >= P.R_CEILING) && ctx.guardMode !== "reposition") {
+      wanted = ctx.healWorld;
+      reason = "heal";
     }
 
     if (ctx.zone >= 4 || ctx.S >= P.R_CEILING) {
@@ -514,8 +520,27 @@
     splitSentences: splitSentences,
     markerScores: markerScores,
     classifySentence: classifySentence,
-    classifyText: classifyText
+    classifyText: classifyText,
+    detectNarrative: detectNarrative
   };
+
+  // ---------- Fake narratives: a false identity write that merges distinct states ----------
+  // Phrase patterns live in strings.js. Experience-only and chosen-identity lines are not flagged.
+  function detectNarrative(text, sentences) {
+    var t = lower(text);
+    var list = Str.narratives || [];
+    for (var i = 0; i < list.length; i++) {
+      var n = list[i];
+      var hit = (n.phrases || []).some(function (p) { return t.indexOf(p) >= 0; });
+      if (!hit) continue;
+      var onlyExperience = (sentences || []).length > 0 && (sentences || []).every(function (s) {
+        return s.kind === "experience" || s.kind === "identity-chosen";
+      });
+      if (onlyExperience) return null;
+      return n;
+    }
+    return null;
+  }
 
   // ---------- Identity vs passing language, and the three layers ----------
   function splitSentences(text) {
